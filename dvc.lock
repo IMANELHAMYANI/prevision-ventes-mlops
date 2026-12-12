@@ -1,0 +1,151 @@
+schema: '2.0'
+stages:
+  ingest_meteo:
+    cmd: python -m src.ingest_meteo
+    deps:
+    - path: data/ref/villes.csv
+      hash: md5
+      md5: 2d74ef38fe83088f921866f057176bff
+      size: 575
+    - path: src/ingest_meteo.py
+      hash: md5
+      md5: 5a0fc02f6464049e440a11fb8fdeabf9
+      size: 2571
+    params:
+      params.yaml:
+        donnees:
+          debut: '2013-01-01'
+          fin: '2017-08-15'
+        meteo:
+          parametres:
+          - T2M
+          - T2M_MAX
+          - PRECTOTCORR
+    outs:
+    - path: data/external/meteo.csv
+      hash: md5
+      md5: 76047500692cf68c12d6c335702aacca
+      size: 1367561
+  ingest_osm:
+    cmd: python -m src.ingest_osm
+    deps:
+    - path: data/ref/villes.csv
+      hash: md5
+      md5: 2d74ef38fe83088f921866f057176bff
+      size: 575
+    - path: src/ingest_osm.py
+      hash: md5
+      md5: c9235608a9aa3c27e76c173b2ec5e2af
+      size: 4290
+    params:
+      params.yaml:
+        osm:
+          rayon_m: 5000
+    outs:
+    - path: data/external/osm.csv
+      hash: md5
+      md5: c99fec2674c8891214ea2b5eb825b6d2
+      size: 636
+  ingest_change:
+    cmd: python -m src.ingest_change
+    deps:
+    - path: data/raw/bam
+      hash: md5
+      md5: 9fec79a5491c7f3bf96c1c179e07b932.dir
+      size: 257
+      nfiles: 1
+    - path: src/ingest_change.py
+      hash: md5
+      md5: cfb8c870e944b6cd9e0c808e9190267b
+      size: 3038
+    outs:
+    - path: data/interim/usd_mad.csv
+      hash: md5
+      md5: 87020bba324772469540c43bf5d0e672
+      size: 188
+  preparer:
+    cmd: python -m src.preparer
+    deps:
+    - path: data/external/meteo.csv
+      hash: md5
+      md5: 76047500692cf68c12d6c335702aacca
+      size: 1367561
+    - path: data/external/osm.csv
+      hash: md5
+      md5: c99fec2674c8891214ea2b5eb825b6d2
+      size: 636
+    - path: data/raw/favorita
+      hash: md5
+      md5: 53330c0085ee4d351c56e940dc13efef.dir
+      size: 124761708
+      nfiles: 7
+    - path: src/preparer.py
+      hash: md5
+      md5: aa0c815b78e887061daebd7330c939bb
+      size: 11231
+    - path: src/utils.py
+      hash: md5
+      md5: 4e793a7c0ff940f78909b55db561642a
+      size: 923
+    params:
+      params.yaml:
+        donnees:
+          debut: '2013-01-01'
+          fin: '2017-08-15'
+        preparation:
+          date_seisme: '2016-04-16'
+          semaines_seisme: 4
+    outs:
+    - path: data/processed/hebdo.parquet
+      hash: md5
+      md5: 71ecbc6ef6e064ed73813f5149f12daa
+      size: 2261322
+    - path: reports/rapport_donnees.json
+      hash: md5
+      md5: 0e2d89256c9e0dbc74fa0c7186c88918
+      size: 566
+  reference:
+    cmd: python -m src.reference
+    deps:
+    - path: data/interim/usd_mad.csv
+      hash: md5
+      md5: 87020bba324772469540c43bf5d0e672
+      size: 188
+    - path: data/processed/hebdo.parquet
+      hash: md5
+      md5: 71ecbc6ef6e064ed73813f5149f12daa
+      size: 2261322
+    - path: data/ref/rayons.csv
+      hash: md5
+      md5: 60bf62bcf983ee6c0a521cb0ae057b6f
+      size: 938
+    - path: src/couts.py
+      hash: md5
+      md5: 21a5018f8c569c204cf471723932f960
+      size: 3599
+    - path: src/reference.py
+      hash: md5
+      md5: 05e7539694e46696e7ef2609f2507cd1
+      size: 3496
+    params:
+      params.yaml:
+        couts:
+          cout_stockage_hebdo: 0.02
+          taux_usd_mad:
+        decoupage:
+          valid_debut: '2016-09-05'
+          test_debut: '2017-03-06'
+        reference:
+          nb_semaines: 4
+        succes:
+          gain_wape_min: 0.15
+          gain_cout_min: 0.15
+    outs:
+    - path: reports/reference.json
+      hash: md5
+      md5: 4ae7fd1e07118e61fc0a4ebbae81a4be
+      size: 717
+    - path: reports/reference_par_rayon.csv
+      hash: md5
+      md5: a6c871430824021149175d0f4945a4d3
+      size: 5563

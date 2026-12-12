@@ -1,0 +1,24 @@
+{
+  "periode": {
+    "premiere_semaine": "2013-01-07",
+    "derniere_semaine": "2017-08-07",
+    "nb_semaines": 240,
+    "semaines_incompletes_retirees": 2
+  },
+  "nb_magasins": 54,
+  "nb_rayons": 33,
+  "nb_couples_actifs": 1729,
+  "nb_couples_exclus_jamais_vendus": 53,
+  "jours_magasin": {
+    "ouvert": 83606,
+    "avant_ouverture": 6744,
+    "zero_ventes": 601,
+    "absent_fichier": 201
+  },
+  "semaines_avec_fermeture": 468,
+  "part_lignes_avec_promo": 0.424,
+  "nb_lignes": 349303,
+  "taux_manquants": {
+    "transactions": 0.0047
+  }
+}
