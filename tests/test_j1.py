@@ -71,3 +71,19 @@ def test_causes_de_fermeture():
     assert cal.loc["2017-01-03", "cause_fermeture"] == "ouvert"
     assert cal.loc["2017-01-04", "cause_fermeture"] == "zero_ventes"
     assert cal.loc["2017-01-05", "cause_fermeture"] == "absent_fichier"
+
+
+def test_features_sans_fuite():
+    """Changer les ventes de la semaine S ne doit modifier aucune variable de la semaine S."""
+    from src.features import variables_promo, variables_ventes
+    semaines = pd.date_range("2016-01-04", periods=12, freq="7D")
+    base = pd.DataFrame({"store_nbr": 1, "family": "PRODUCE", "semaine": semaines,
+                         "ventes": [float(10 + i) for i in range(12)], "n_jours_ouverts": 7,
+                         "promo_moy": 0.0})
+    modifie = base.copy()
+    modifie.loc[8, "ventes"] = 9999.0
+    a = variables_promo(variables_ventes(base.copy()))
+    b = variables_promo(variables_ventes(modifie.copy()))
+    colonnes = [c for c in a.columns if c not in ("ventes",)]
+    pd.testing.assert_frame_equal(a.loc[:8, colonnes], b.loc[:8, colonnes])
+    assert a.loc[8, "lag1"] == base.loc[7, "ventes"]

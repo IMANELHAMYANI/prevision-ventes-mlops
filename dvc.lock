@@ -149,3 +149,28 @@ stages:
       hash: md5
       md5: a6c871430824021149175d0f4945a4d3
       size: 5563
+  features:
+    cmd: python -m src.features
+    deps:
+    - path: data/processed/hebdo.parquet
+      hash: md5
+      md5: 71ecbc6ef6e064ed73813f5149f12daa
+      size: 2261322
+    - path: src/features.py
+      hash: md5
+      md5: 73ff06d3474a92fa6204073e4a227913
+      size: 7217
+    params:
+      params.yaml:
+        decoupage:
+          valid_debut: '2016-09-05'
+          test_debut: '2017-03-06'
+    outs:
+    - path: data/processed/colonnes.json
+      hash: md5
+      md5: 821d844a02943f020d4a71cc3053b9f2
+      size: 1004
+    - path: data/processed/features.parquet
+      hash: md5
+      md5: f44245a456af2a7c9dd9bad0b9695e33
+      size: 29502592

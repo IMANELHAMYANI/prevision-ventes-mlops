@@ -7,3 +7,9 @@ pyyaml
 requests
 dvc
 pytest
+scikit-learn
+lightgbm
+mlflow
+flaml[automl]
+shap
+fairlearn

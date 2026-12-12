@@ -45,6 +45,18 @@ stages:
       - reports/rapport_donnees.json:
           cache: false
 
+  features:
+    cmd: python -m src.features
+    deps:
+      - src/features.py
+      - data/processed/hebdo.parquet
+    params:
+      - decoupage
+    outs:
+      - data/processed/features.parquet
+      - data/processed/colonnes.json:
+          cache: false
+
   reference:
     cmd: python -m src.reference
     deps:
