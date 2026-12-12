@@ -1,6 +1,6 @@
 # Cadrage — Prévision des ventes par magasin et par rayon (Sujet 21)
 
-*Jalon J1. Les valeurs entre crochets `[...]` se complètent avec `reports/reference.json` après le premier `dvc repro`.*
+*Jalon J1. Chiffres issus de `reports/reference.json` et `reports/rapport_donnees.json` (tag Git `j1`).*
 
 ## 1. Problème métier
 
@@ -41,7 +41,21 @@ Chaque semaine garde son **nombre de jours ouverts**. Les couples (magasin, rayo
 
 **Promotions.** Pour chaque couple (magasin, rayon) et chaque semaine, on calcule le nombre moyen d'articles en promotion et la part des jours ouverts avec au moins une promotion. Ces deux valeurs sont connues avant la semaine, puisque l'enseigne planifie ses promotions.
 
-Le détail des volumes concernés est dans `reports/rapport_donnees.json`.
+**Volumes observés** (`reports/rapport_donnees.json`) :
+
+| Élément | Valeur |
+|---|---|
+| Lignes quotidiennes de `train.csv` | 3 000 888 |
+| Table hebdomadaire | 349 303 lignes, 240 semaines (07/01/2013 → 07/08/2017) |
+| Couples magasin × rayon actifs | 1 729 |
+| Couples exclus (jamais vendus) | 53 |
+| Jours magasin ouverts | 83 606 |
+| Jours fermés : avant ouverture | 6 744 |
+| Jours fermés : aucune vente | 601 |
+| Jours fermés : absents du fichier | 201 |
+| Semaines magasin avec au moins un jour fermé | 468 |
+| Lignes avec au moins un jour de promotion | 42,4 % |
+| Transactions manquantes | 0,5 % des lignes |
 
 ## 3. Découpage temporel
 
@@ -75,14 +89,18 @@ Le résultat est converti en dirhams au cours USD/MAD de Bank Al-Maghrib.
 
 **Référence : la règle actuelle** (moyenne des 4 dernières semaines), évaluée sur la période de test :
 
-| | WAPE | Biais | Coût sur 23 semaines | Coût annualisé |
-|---|---|---|---|---|
-| Règle actuelle | [ ] | [ ] | [ ] MAD | [ ] MAD |
-| Règle corrigée des fermetures | [ ] | [ ] | [ ] MAD | [ ] MAD |
+Période de test : 06/03/2017 → 13/08/2017, 23 semaines, 39 524 prévisions magasin × rayon. Taux de conversion : 9,6971 MAD pour 1 USD, moyenne des cours de référence Bank Al-Maghrib relevés sur la période.
+
+| | WAPE | Biais | Coût sur 23 semaines | dont ruptures | dont invendus | Coût annualisé |
+|---|---|---|---|---|---|---|
+| Règle actuelle | 8,96 % | +0,57 % | 48,0 M MAD | 31,8 M | 16,2 M | 108,6 M MAD |
+| Règle corrigée des fermetures | 8,93 % | +0,69 % | 47,6 M MAD | 31,3 M | 16,4 M | 107,7 M MAD |
+
+Les deux tiers du coût viennent des ruptures. La règle réagit trop lentement aux hausses, en particulier aux promotions. La correction des fermetures ne rapporte qu'environ 0,4 M MAD sur cette période, parce qu'entre mars et août il n'y a presque pas de fermetures. Son effet porte surtout sur les semaines de fin d'année.
 
 **Critère de succès chiffré** : sur la période de test, le modèle retenu doit atteindre les trois conditions suivantes.
-1. Un **WAPE au moins 15 % plus bas** que la règle actuelle, soit ≤ [objectif_modele.wape_max].
-2. Un **coût en MAD au moins 15 % plus bas**, soit ≤ [objectif_modele.cout_max_mad] MAD.
+1. Un **WAPE au moins 15 % plus bas** que la règle actuelle, soit **≤ 7,62 %**.
+2. Un **coût en MAD au moins 15 % plus bas**, soit **≤ 40,8 M MAD** sur 23 semaines. Cela représente un gain d'au moins 16 M MAD par an.
 3. Un **biais compris entre −5 % et +5 %**.
 
 Le **gain annuel estimé** sera la différence de coût annualisé entre la règle actuelle et le modèle.
