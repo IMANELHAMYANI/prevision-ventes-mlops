@@ -148,10 +148,11 @@ class ModeleVentes(BaseEstimator, RegressorMixin):
     et renvoie la prevision de ventes de la semaine. Garde la liste des variables et des categories,
     pour que l'API n'ait qu'a envoyer des valeurs simples."""
 
-    def __init__(self, estimateur=None, variables=None, categories=None):
+    def __init__(self, estimateur=None, variables=None, categories=None, facteurs_commande=None):
         self.estimateur = estimateur
         self.variables = variables
         self.categories = categories
+        self.facteurs_commande = facteurs_commande   # {rayon: coefficient} calibre sur la validation
 
     def _preparer(self, X: pd.DataFrame) -> pd.DataFrame:
         manquantes = [c for c in self.variables if c not in X.columns]
@@ -172,12 +173,39 @@ class ModeleVentes(BaseEstimator, RegressorMixin):
     def predict(self, X):
         return np.clip(self.estimateur_.predict(self._preparer(X)), 0, None)
 
+    def commander(self, X, prevision=None):
+        """Quantite conseillee = prevision x coefficient du rayon (1 si aucun coefficient calibre)."""
+        prevision = self.predict(X) if prevision is None else np.asarray(prevision, dtype=float)
+        if not self.facteurs_commande:
+            return prevision
+        k = X["family"].astype(str).map(self.facteurs_commande).fillna(1.0).to_numpy()
+        return prevision * k
+
     def exemple_entree(self, df: pd.DataFrame, n: int = 5) -> pd.DataFrame:
         """Exemple au format attendu (categories en texte, nombres en reels) pour la signature MLflow."""
         X = self._preparer(df.head(n))
         for c in self.categories:
             X[c] = X[c].astype(str)
         return X
+
+
+def calibrer_facteurs(df: pd.DataFrame, prevision, taux: float, p: dict, rayons: pd.DataFrame,
+                      grille=None) -> dict:
+    """Politique de commande : pour chaque rayon, le coefficient k qui minimise le cout en MAD
+    de la commande k x prevision. A calibrer sur une periode que le modele n'a pas vue (validation).
+
+    Probleme du vendeur de journaux : quand une rupture coute plus cher qu'un invendu (non perissables),
+    k > 1 ; quand l'invendu est jete (perissables), k peut etre < 1."""
+    grille = np.round(np.arange(0.80, 1.61, 0.02), 2) if grille is None else grille
+    d = df[["family", "semaine", "ventes"]].copy()
+    d["family"] = d["family"].astype(str)
+    d["prevision"] = np.clip(np.asarray(prevision, dtype=float), 0, None)
+    facteurs = {}
+    for rayon, g in d.groupby("family"):
+        couts = [cout_mad(g.assign(cmd=g["prevision"] * k), "cmd", taux, p["couts"]["cout_stockage_hebdo"],
+                          rayons)["cout_mad"].sum() for k in grille]
+        facteurs[rayon] = float(grille[int(np.argmin(couts))])
+    return facteurs
 
 
 def poids(df: pd.DataFrame, cfg: dict):

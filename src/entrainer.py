@@ -18,7 +18,7 @@ from mlflow import MlflowClient
 from mlflow.models import infer_signature
 
 from src.couts import charger_rayons
-from src.modeles import (ModeleVentes, charger_donnees, choisir_variables, construire_modele, evaluer, poids,
+from src.modeles import (ModeleVentes, calibrer_facteurs, charger_donnees, choisir_variables, construire_modele, evaluer, poids,
                          tags_tracabilite, taux_reference)
 from src.utils import RACINE, REPORTS, charger_params, ecrire_json, journal
 
@@ -33,27 +33,42 @@ def main():
 
     variables = choisir_variables(meta, cfg.get("retirer", []))
     categories = {c: list(df[c].cat.categories) for c in meta["categorielles"] if c in variables}
-    modele = ModeleVentes(construire_modele(cfg, variables, meta["categorielles"]), variables, categories)
+    taux, rayons = taux_reference(p), charger_rayons()
+    train, valid = df[df["split"] == "train"], df[df["split"] == "valid"]
+
+    # 1. politique de commande calibree sur la validation, avec un modele qui n'a pas vu ces semaines
+    facteurs = None
+    if p.get("politique", {}).get("calibrer", False):
+        provisoire = ModeleVentes(construire_modele(cfg, variables, meta["categorielles"]), variables, categories)
+        provisoire.fit(train, train["ventes"], sample_weight=poids(train, cfg))
+        facteurs = calibrer_facteurs(valid, provisoire.predict(valid), taux, p, rayons)
+        log.info("Coefficients de commande (validation) : %s", facteurs)
+
+    # 2. modele final sur train + validation
+    modele = ModeleVentes(construire_modele(cfg, variables, meta["categorielles"]), variables, categories, facteurs)
     modele.fit(appr, appr["ventes"], sample_weight=poids(appr, cfg))
     log.info("Modele %s entraine sur %d lignes (%d variables)", cfg["nom"], len(appr), len(variables))
 
-    taux, rayons = taux_reference(p), charger_rayons()
+    # 3. evaluation unique sur le test : prevision seule, et commande conseillee (prevision x coefficient)
     pred = modele.predict(test)
+    commande = modele.commander(test, pred)
     res = {
-        "modele": evaluer(test, pred, taux, p, rayons),
+        "prevision": evaluer(test, pred, taux, p, rayons),
+        "modele": evaluer(test, commande, taux, p, rayons),
         "regle_actuelle": evaluer(test, test["mm4"].fillna(0), taux, p, rayons),
         "regle_corrigee": evaluer(test, test["prev_regle_corrigee"].fillna(0), taux, p, rayons),
     }
     m, ref = res["modele"], res["regle_actuelle"]
-    gain_wape = 1 - m["wape"] / ref["wape"]
+    # le WAPE juge la prevision ; le cout juge la commande reellement passee
+    gain_wape = 1 - res["prevision"]["wape"] / ref["wape"]
     gain_cout = 1 - m["cout_total_mad"] / ref["cout_total_mad"]
     criteres = {
         "wape_moins_15pct": gain_wape >= p["succes"]["gain_wape_min"],
         "cout_moins_15pct": gain_cout >= p["succes"]["gain_cout_min"],
-        "biais_dans_5pct": abs(m["biais"]) <= 0.05,
+        "biais_dans_5pct": abs(res["prevision"]["biais"]) <= 0.05,
     }
     sortie = {
-        "modele": cfg["nom"], "periode_test": [str(test["semaine"].min().date()), str(test["semaine"].max().date())],
+        "modele_nom": cfg["nom"], "facteurs_commande": facteurs, "periode_test": [str(test["semaine"].min().date()), str(test["semaine"].max().date())],
         "taux_usd_mad": round(taux, 4), **res,
         "gain_wape_pct": round(100 * gain_wape, 1), "gain_cout_pct": round(100 * gain_cout, 1),
         "gain_annuel_mad": round(ref["cout_annualise_mad"] - m["cout_annualise_mad"], 0),
@@ -63,7 +78,8 @@ def main():
     (RACINE / "models").mkdir(exist_ok=True)
     joblib.dump(modele, RACINE / "models" / "modele.joblib")
     ecrire_json(sortie, REPORTS / "metriques_test.json")
-    test[["store_nbr", "family", "semaine", "ventes"]].assign(prevision=pred, regle_actuelle=test["mm4"]) \
+    test[["store_nbr", "family", "semaine", "ventes"]].assign(prevision=pred, commande=commande,
+                                                              regle_actuelle=test["mm4"]) \
         .to_parquet(REPORTS / "predictions_test.parquet", index=False)
 
     mlflow.set_tracking_uri(os.environ.get("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000"))
@@ -72,12 +88,16 @@ def main():
         mlflow.set_tags({**tags_tracabilite(), "succes_critere": str(sortie["succes"])})
         mlflow.log_params({k: (",".join(v) if isinstance(v, list) else v) for k, v in cfg.items()})
         mlflow.log_metrics({
-            "wape_test": m["wape"], "biais_test": m["biais"], "cout_test_mad": m["cout_total_mad"],
+            "wape_test": res["prevision"]["wape"], "biais_test": res["prevision"]["biais"],
+            "cout_test_mad": m["cout_total_mad"], "cout_test_prevision_seule_mad": res["prevision"]["cout_total_mad"],
             "cout_annualise_mad": m["cout_annualise_mad"], "gain_annuel_mad": sortie["gain_annuel_mad"],
             "gain_cout_pct": sortie["gain_cout_pct"], "gain_wape_pct": sortie["gain_wape_pct"],
             "wape_test_regle_actuelle": ref["wape"], "cout_test_regle_actuelle_mad": ref["cout_total_mad"],
         })
         mlflow.log_artifact(str(REPORTS / "metriques_test.json"))
+        mlflow.log_param("politique_commande", "coefficients_par_rayon" if facteurs else "aucune")
+        if facteurs:
+            mlflow.log_dict(facteurs, "facteurs_commande.json")
         exemple = modele.exemple_entree(test)
         info = mlflow.sklearn.log_model(
             modele, name="modele", code_paths=[str(RACINE / "src")],
@@ -90,7 +110,9 @@ def main():
     version = info.registered_model_version
     MlflowClient().set_registered_model_alias(nom_modele, "challenger", version)
 
-    log.info("TEST  modele         WAPE %.4f | biais %+.4f | cout %s MAD", m["wape"], m["biais"], f"{m['cout_total_mad']:,.0f}")
+    pv = res["prevision"]
+    log.info("TEST  prevision      WAPE %.4f | biais %+.4f | cout %s MAD", pv["wape"], pv["biais"], f"{pv['cout_total_mad']:,.0f}")
+    log.info("TEST  commande       WAPE %.4f | biais %+.4f | cout %s MAD", m["wape"], m["biais"], f"{m['cout_total_mad']:,.0f}")
     log.info("TEST  regle actuelle WAPE %.4f | biais %+.4f | cout %s MAD", ref["wape"], ref["biais"], f"{ref['cout_total_mad']:,.0f}")
     log.info("Gain : WAPE -%.1f %% | cout -%.1f %% | %s MAD par an | criteres %s",
              100 * gain_wape, 100 * gain_cout, f"{sortie['gain_annuel_mad']:,.0f}", criteres)

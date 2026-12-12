@@ -72,6 +72,7 @@ stages:
       - couts
       - succes
       - registre
+      - politique
     outs:
       - models/modele.joblib
       - reports/predictions_test.parquet

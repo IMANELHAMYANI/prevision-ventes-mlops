@@ -195,12 +195,12 @@ stages:
       size: 3599
     - path: src/entrainer.py
       hash: md5
-      md5: 08487f50b04b7f3bbacf31c5b520de1c
-      size: 5463
+      md5: bd108fb2262ca74a28486f208a21b350
+      size: 7035
     - path: src/modeles.py
       hash: md5
-      md5: b41d38b7a82b30f638f6162ddb284666
-      size: 9666
+      md5: 09220b060221a70b50efc59b2b8a7191
+      size: 11306
     params:
       params.yaml:
         couts:
@@ -221,6 +221,8 @@ stages:
           num_leaves: 63
           min_child_samples: 20
           feature_fraction: 0.8
+        politique:
+          calibrer: true
         registre:
           nom_modele: prevision-ventes
         succes:
@@ -229,13 +231,13 @@ stages:
     outs:
     - path: models/modele.joblib
       hash: md5
-      md5: c7be3f39c65031424332e478ce4fcea4
-      size: 3581393
+      md5: a0d3862d2f8b8f04cb97afb298fe307f
+      size: 3582168
     - path: reports/metriques_test.json
       hash: md5
-      md5: 890a5da1fef41c431eb1eb1f4a58e4bf
-      size: 1039
+      md5: f590354c74a8a07d8db546ff2a701687
+      size: 2196
     - path: reports/predictions_test.parquet
       hash: md5
-      md5: 55fd42a5d3eb3e2110e25cb27ab9d55c
-      size: 737327
+      md5: 76134707f6c52cba90feebc29f569df0
+      size: 1131159

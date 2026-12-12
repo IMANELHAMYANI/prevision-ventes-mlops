@@ -45,3 +45,6 @@ automl:
 
 registre:
   nom_modele: prevision-ventes
+
+politique:
+  calibrer: true             # coefficients de commande par rayon, calibres sur la validation

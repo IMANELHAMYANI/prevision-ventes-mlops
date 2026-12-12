@@ -1,5 +1,46 @@
 {
-  "modele": {
+  "modele_nom": "ratio_l2_sans_trans_petrole",
+  "facteurs_commande": {
+    "AUTOMOTIVE": 1.36,
+    "BABY CARE": 1.6,
+    "BEAUTY": 1.5,
+    "BEVERAGES": 1.18,
+    "BOOKS": 1.6,
+    "BREAD/BAKERY": 0.98,
+    "CELEBRATION": 1.56,
+    "CLEANING": 1.18,
+    "DAIRY": 0.98,
+    "DELI": 0.98,
+    "EGGS": 0.98,
+    "FROZEN FOODS": 1.38,
+    "GROCERY I": 1.12,
+    "GROCERY II": 1.28,
+    "HARDWARE": 1.6,
+    "HOME AND KITCHEN I": 1.42,
+    "HOME AND KITCHEN II": 1.4,
+    "HOME APPLIANCES": 1.6,
+    "HOME CARE": 1.24,
+    "LADIESWEAR": 1.5,
+    "LAWN AND GARDEN": 1.6,
+    "LINGERIE": 1.6,
+    "LIQUOR,WINE,BEER": 1.38,
+    "MAGAZINES": 1.36,
+    "MEATS": 0.98,
+    "PERSONAL CARE": 1.24,
+    "PET SUPPLIES": 1.4,
+    "PLAYERS AND ELECTRONICS": 1.34,
+    "POULTRY": 0.96,
+    "PREPARED FOODS": 0.96,
+    "PRODUCE": 0.98,
+    "SCHOOL AND OFFICE SUPPLIES": 1.6,
+    "SEAFOOD": 0.92
+  },
+  "periode_test": [
+    "2017-03-06",
+    "2017-08-07"
+  ],
+  "taux_usd_mad": 9.6971,
+  "prevision": {
     "wape": 0.0773,
     "biais": -0.0104,
     "cout_total_mad": 44454328.0,
@@ -8,11 +49,15 @@
     "cout_annualise_mad": 100505438.0,
     "nb_semaines": 23
   },
-  "periode_test": [
-    "2017-03-06",
-    "2017-08-07"
-  ],
-  "taux_usd_mad": 9.6971,
+  "modele": {
+    "wape": 0.1375,
+    "biais": 0.0918,
+    "cout_total_mad": 30177733.0,
+    "cout_rupture_mad": 16532853.0,
+    "cout_invendu_mad": 13644880.0,
+    "cout_annualise_mad": 68227918.0,
+    "nb_semaines": 23
+  },
   "regle_actuelle": {
     "wape": 0.0903,
     "biais": 0.0048,
@@ -32,11 +77,11 @@
     "nb_semaines": 23
   },
   "gain_wape_pct": 14.4,
-  "gain_cout_pct": 8.5,
-  "gain_annuel_mad": 9337916.0,
+  "gain_cout_pct": 37.9,
+  "gain_annuel_mad": 41615436.0,
   "criteres": {
     "wape_moins_15pct": false,
-    "cout_moins_15pct": false,
+    "cout_moins_15pct": true,
     "biais_dans_5pct": true
   },
   "succes": false
