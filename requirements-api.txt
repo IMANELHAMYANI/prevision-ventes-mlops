@@ -1,0 +1,12 @@
+# Dependances de l'image Docker de l'API (generees par scripts/requirements_api.py)
+fastapi==0.168.0
+uvicorn==0.56.0
+pandas==3.1.2
+numpy==2.4.6
+pyarrow==26.0.1
+scikit-learn==1.9.1
+scipy==1.17.1
+lightgbm==4.7.0
+joblib==1.6.0
+python-dotenv==1.2.4
+pyyaml==6.0.4

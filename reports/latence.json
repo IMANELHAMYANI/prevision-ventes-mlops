@@ -1,8 +1,8 @@
 {
   "n": 200,
-  "p50_ms": 44.2,
-  "p95_ms": 46.2,
-  "p99_ms": 85.2,
-  "moyenne_ms": 27.4,
-  "temps_serveur_moyen_ms": 24.9
+  "p50_ms": 30.8,
+  "p95_ms": 34.3,
+  "p99_ms": 71.3,
+  "moyenne_ms": 20.5,
+  "temps_serveur_moyen_ms": 17.5
 }
