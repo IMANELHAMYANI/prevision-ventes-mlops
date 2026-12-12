@@ -1,145 +1,169 @@
-# Prévision des ventes par magasin et par rayon — projet MLOps (Sujet 21)
+# Prévision des ventes par magasin et par rayon : projet MLOps (Sujet 21)
 
-Prévoir chaque semaine les ventes de 54 magasins × 33 rayons (Favorita), et mesurer en dirhams le gain par rapport à la règle actuelle : commander la moyenne des 4 dernières semaines.
+Chaque semaine, le projet prévoit les ventes de **54 magasins × 33 rayons** (enseigne Favorita, Équateur) et en déduit la **quantité à commander** par rayon. Le gain est chiffré en dirhams par rapport à la règle actuelle de l'enseigne : commander la moyenne des 4 dernières semaines.
 
-Cadrage complet : [docs/cadrage.md](docs/cadrage.md).
+Le cadrage complet se trouve dans [docs/cadrage.md](docs/cadrage.md).
 
-## État d'avancement
+## Résultats (version 3, en service)
 
-| Jalon | Contenu | État |
-|---|---|---|
-| J1 — Cadrage | 4 sources versionnées, fermetures et promos traitées, règle de référence chiffrée | en cours |
-| J2 — Pipeline | variables, modèles, MLflow (15+ exécutions), FLAML, registre et alias | à venir |
-| J3 — Service | FastAPI sécurisée, Docker, tests, Django, mobile, assistant | à venir |
-| J4 — Soutenance | dérive, réentraînement hebdomadaire (Prefect), Node-RED, SHAP, fiche modèle | à venir |
+Les résultats sont mesurés sur **23 semaines de test** (mars à août 2017), que le modèle n'a jamais vues pendant l'entraînement ni pendant le réglage.
+
+| | Règle actuelle (moyenne 4 semaines) | Modèle | Écart |
+|---|---|---|---|
+| Erreur de prévision (WAPE) | 9,03 % | **7,73 %** | −14,4 % |
+| Coût des ruptures et invendus, prévision seule | 48,6 M MAD | 44,5 M MAD | −8,5 % |
+| Coût avec la commande conseillée (coefficients par rayon) | 48,6 M MAD | **30,2 M MAD** | −37,8 %, soit environ **41,5 M MAD par an** |
+
+Les prix et les marges par rayon (`data/ref/rayons.csv`) sont des **hypothèses**, car l'enseigne ne publie pas ses prix. Le gain de la commande conseillée dépend surtout du coût de stockage supposé (2 % par semaine pour les produits non périssables). Les montants en dirhams donnent donc un ordre de grandeur. La baisse de l'erreur de prévision, elle, ne dépend d'aucune hypothèse.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Données["Données (DVC)"]
+    F[Favorita<br/>ventes, promos, fériés]
+    N[NASA POWER<br/>météo de 22 villes]
+    O[OpenStreetMap<br/>commerces]
+    B[Bank Al-Maghrib<br/>USD/MAD]
+  end
+  F & N & O & B --> P[preparer<br/>fermetures, promos, semaines]
+  P --> V[features<br/>45 variables sans fuite]
+  V --> E[entrainer<br/>LightGBM, cible ratio<br/>+ coefficients de commande]
+  E -->|exécutions, métriques| M[(MLflow<br/>registre : champion,<br/>challenger, precedent)]
+  M --> X[exporter<br/>champion vers l'API]
+  X --> A[API FastAPI<br/>Docker, clé, limite de débit]
+  A --> W[Site Django<br/>+ assistant]
+  A --> T[Application Flutter<br/>+ assistant hors ligne]
+```
+
+## Outils utilisés, par TP
+
+| Besoin | Outil |
+|---|---|
+| Versionner données et pipeline, cache des étapes | **DVC** (`dvc.yaml`, `params.yaml`) |
+| Suivre les expériences, registre de modèles, alias | **MLflow** (plus de 40 exécutions, alias `champion`, `challenger`, `precedent`) |
+| Recherche automatique de modèle | **FLAML** (AutoML, budget de 300 s) |
+| Modèle | **LightGBM** (cible = ventes / niveau de référence) |
+| Service de prédiction | **FastAPI** + pydantic (clé d'API, validation, limite de débit, CORS) |
+| Conteneur | **Docker** (image slim, utilisateur non root, aucun secret, contrôle de santé) |
+| Interface web | **Django** (tableau de bord, prévision, bon de commande, historique, assistant) |
+| Application mobile | **Flutter** (mêmes écrans et même design que le site, copie hors ligne) |
+| Assistant sans modèle de langage | TF-IDF sur une base de connaissances de 19 sujets, et règles pour les questions sur les données |
+| Tests | **pytest** (22), tests Django (13), `flutter test` (24) |
+
+## Lancer le projet (Windows PowerShell)
+
+Prérequis : Python 3.12, Git, Docker Desktop, Flutter 3.50 ou plus récent.
+
+### 1. Environnement et données
+
+```powershell
+git clone https://github.com/IMANELHAMYANI/prevision-ventes-mlops.git prevision-ventes
+cd prevision-ventes
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+dvc pull        # données et résultats depuis le stockage DVC
+dvc repro       # tout est à jour : aucune étape n'est recalculée
+python -m pytest -v
+```
+
+### 2. MLflow : expériences et registre
+
+```powershell
+mlflow server --backend-store-uri sqlite:///mlflow.db --workers 1
+```
+
+L'interface est sur http://localhost:5000. Les commandes utiles :
+
+```powershell
+python -m src.experiences            # comparaison des modèles (expérience j2-comparaison)
+python -m src.automl                 # FLAML
+dvc repro entrainer                  # modèle final, enregistré en challenger
+python -m src.promouvoir --statut    # versions et alias
+python -m src.promouvoir             # promeut le challenger s'il fait mieux que le champion
+python -m src.promouvoir --retour-arriere
+```
+
+### 3. API dans Docker
+
+Le fichier `.env`, à la racine et **jamais versionné**, contient la clé :
+
+```
+CLES_API=<une longue clé aléatoire>
+LIMITE_PAR_MINUTE=120
+```
+
+```powershell
+python -m src.exporter                     # copie le champion dans api/artefacts/
+docker build -t prevision-api:v3 .
+docker run -d --name prevision-api -p 8001:8001 --env-file .env prevision-api:v3
+curl http://localhost:8001/health
+python scripts\mesurer_latence.py          # p50, p95, p99 (rapport : reports/latence.json)
+```
+
+La documentation interactive de l'API se trouve sur http://localhost:8001/docs.
+
+### 4. Site web
+
+```powershell
+cd web
+python manage.py migrate
+python manage.py runserver 8000
+```
+
+Le site est sur http://localhost:8000. Il lit la clé d'API dans `../.env`.
+
+### 5. Application mobile
+
+```powershell
+cd mobile
+$cle = ((Get-Content ..\.env | Select-String '^CLES_API=').ToString() -split '=', 2)[1]
+flutter test
+flutter build web --dart-define=CLE_API=$cle
+python -m http.server 8082 --directory build\web
+```
+
+L'application est sur http://localhost:8082. Sur un ordinateur, elle s'affiche au format d'un téléphone.
+
+Pour l'ouvrir sur un téléphone du même réseau Wi-Fi, il faut ajouter `--dart-define=URL_API=http://<adresse du PC>:8001` et autoriser `http://<adresse du PC>:8082` dans `ORIGINES_WEB` (fichier `.env`).
+
+## Traitement des points imposés par le sujet
+
+- **Fermetures** : chaque jour manquant ou sans vente reçoit une cause (`absent_fichier`, `zero_ventes`, `avant_ouverture`). Le modèle reçoit le nombre de jours ouverts de la semaine, et une semaine fermée donne une commande de zéro.
+- **Promotions** : le modèle reçoit le nombre d'articles en promotion de la semaine prévue et de la suivante. L'écran de prévision permet de tester une autre hypothèse de promotion.
+- **Gain en dirhams** : le coût des ruptures (marge perdue) et des invendus (perte pour le frais, stockage pour le reste) est calculé dans `src/couts.py` pour la règle actuelle et pour le modèle, sur les mêmes semaines.
+- **Réentraînement hebdomadaire** : en cours (J4). Prefect lance le cycle chaque lundi à 6 h : nouvelles données, entraînement, comparaison au champion, promotion seulement si c'est mieux, export vers l'API.
+
+## Sécurité et données personnelles
+
+- La clé d'API se trouve uniquement dans `.env`, ignoré par Git et exclu de l'image Docker. L'application mobile la reçoit à la compilation (`--dart-define`).
+- Les données sont versionnées par DVC et ne sont pas sur GitHub.
+- Aucune donnée personnelle n'est traitée : les ventes sont agrégées par magasin et par rayon (loi 09-08).
 
 ## Structure
 
 ```
 prevision-ventes/
-├── params.yaml            tous les réglages (aucune valeur en dur dans le code)
-├── dvc.yaml               pipeline : ingest_meteo, ingest_osm, ingest_change -> preparer -> reference
-├── data/
-│   ├── ref/               villes.csv (coordonnées), rayons.csv (hypothèses de prix) — suivis par Git
-│   ├── raw/favorita/      données Kaggle — suivies par DVC
-│   ├── raw/bam/           cours USD/MAD Bank Al-Maghrib — suivi par DVC
-│   ├── external/          météo NASA POWER, OpenStreetMap — produits par le pipeline
-│   ├── interim/           cours de change nettoyé
-│   └── processed/         hebdo.parquet : table magasin × rayon × semaine
-├── src/                   un script par étape
-├── tests/                 pytest
-├── reports/               rapport_donnees.json, reference.json, reference_par_rayon.csv
-└── docs/                  cadrage, puis fiche modèle et architecture
+├── params.yaml        tous les réglages (aucune valeur en dur dans le code)
+├── dvc.yaml           pipeline : ingestion -> preparer -> features -> entrainer, reference
+├── configs/           liste des expériences comparées
+├── data/ref/          villes.csv, rayons.csv (hypothèses de prix), suivis par Git
+├── src/               un script par étape, modèles, coûts, promotion, export
+├── api/               service FastAPI
+├── web/               site Django et assistant
+├── mobile/            application Flutter
+├── tests/             tests pytest (données, absence de fuite, API)
+├── scripts/           mesure de latence, dépendances de l'image
+├── reports/           métriques, prédictions de test, latence
+└── docs/              cadrage, puis fiche modèle et architecture
 ```
 
-## Installation (Windows PowerShell)
+## Avancement
 
-Prérequis : Python 3.12, Git, un compte Kaggle.
-
-```powershell
-cd prevision-ventes
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.in
-pip freeze > requirements.txt
-```
-
-Si l'activation est refusée : `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`, puis relancer `.venv\Scripts\Activate.ps1`.
-
-`requirements.in` liste les dépendances directes. `requirements.txt` fige toutes les versions exactes : c'est lui qu'on utilise pour reconstruire l'environnement ailleurs (`pip install -r requirements.txt`).
-
-## J1 pas à pas
-
-### 1. Git et DVC
-
-```powershell
-git init
-dvc init
-git add .
-git commit -m "J1 : structure du projet"
-```
-
-### 2. Données Favorita
-
-Sur kaggle.com, ouvrir la compétition **Store Sales - Time Series Forecasting**, accepter le règlement (onglet *Rules*), puis *Data* > *Download All*. Dézipper dans `data\raw\favorita\` : on doit y trouver `train.csv`, `stores.csv`, `oil.csv`, `holidays_events.csv`, `transactions.csv` (et `test.csv`, `sample_submission.csv`, non utilisés).
-
-Variante en ligne de commande, avec le jeton `kaggle.json` placé dans `$HOME\.kaggle\` :
-
-```powershell
-pip install kaggle
-kaggle competitions download -c store-sales-time-series-forecasting -p data\raw\favorita
-Expand-Archive data\raw\favorita\store-sales-time-series-forecasting.zip -DestinationPath data\raw\favorita
-Remove-Item data\raw\favorita\store-sales-time-series-forecasting.zip
-```
-
-### 3. Cours USD/MAD de Bank Al-Maghrib
-
-Sur bkam.ma, rubrique des marchés > marché des changes > cours de référence, relever le cours **USD/MAD** sur la période la plus large disponible, idéalement mars à août 2017 (la période de test). L'organisation du site peut changer : l'important est d'obtenir des dates et des cours réels.
-
-Les enregistrer dans `data\raw\bam\usd_mad.csv` avec deux colonnes, séparées par `;` ou `,` :
-
-```
-Date;Cours
-01/03/2017;10,1234
-```
-
-(valeur d'exemple, à remplacer par les vraies). Le script accepte la virgule décimale et les dates jour/mois/année.
-
-Si la série ne couvre pas la période de test, le script prend la moyenne de toute la série et l'écrit dans le journal. On peut aussi fixer un taux dans `params.yaml` (`couts.taux_usd_mad`).
-
-### 4. Versionner les données brutes
-
-```powershell
-dvc add data\raw\favorita data\raw\bam
-git add data\raw\favorita.dvc data\raw\bam.dvc data\raw\.gitignore
-git commit -m "J1 : donnees brutes Favorita et Bank Al-Maghrib versionnees"
-New-Item -ItemType Directory -Force C:\dvcstore | Out-Null
-dvc remote add -d local C:\dvcstore
-git add .dvc\config
-git commit -m "J1 : stockage DVC local"
-```
-
-### 5. Lancer le pipeline
-
-`ingest_meteo` et `ingest_osm` ont besoin d'Internet au premier lancement, environ 1 à 3 minutes. Leurs résultats sont ensuite en cache.
-
-```powershell
-dvc repro
-dvc metrics show
-dvc dag
-```
-
-Ensuite, compléter les crochets de `docs/cadrage.md` avec `reports/reference.json`, puis :
-
-```powershell
-dvc push
-git add .
-git commit -m "J1 : pipeline de preparation et reference 4 semaines"
-git tag j1
-```
-
-### 6. Démontrer le cache (soutenance)
-
-```powershell
-dvc repro            # rien n'a changé : toutes les étapes sont sautées
-# modifier params.yaml : reference.nb_semaines: 6
-dvc repro            # seule l'étape reference est rejouée ; météo, OSM et préparation viennent du cache
-git checkout params.yaml
-```
-
-### 7. Tests
-
-```powershell
-python -m pytest -v
-```
-
-## Rejouer le projet sur un autre poste
-
-```powershell
-git clone <depot> ; cd prevision-ventes
-python -m venv .venv ; .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-dvc pull      # récupère données et résultats depuis le stockage DVC
-dvc repro     # tout est à jour : rien n'est recalculé
-```
+| Jalon | Contenu | État |
+|---|---|---|
+| J1 : cadrage | 4 sources versionnées, fermetures et promotions, règle de référence chiffrée | fait (tag `j1`) |
+| J2 : pipeline | 45 variables, plus de 40 exécutions MLflow, FLAML, registre et alias | fait (tag `j2`) |
+| J3 : service | API sécurisée, Docker, tests, site Django, application Flutter, assistant | fait |
+| J4 : soutenance | dérive, réentraînement hebdomadaire (Prefect), Node-RED, SHAP, Fairlearn, fiche modèle | en cours |
