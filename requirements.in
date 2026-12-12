@@ -1,4 +1,4 @@
-# Dependances directes du projet (J1). Les versions exactes sont figees dans requirements.txt
+# Dependances directes du projet. Les versions exactes sont figees dans requirements.txt
 # avec : pip freeze > requirements.txt
 pandas
 numpy
@@ -13,3 +13,7 @@ mlflow
 flaml[automl]
 shap
 fairlearn
+fastapi
+uvicorn
+python-dotenv
+httpx

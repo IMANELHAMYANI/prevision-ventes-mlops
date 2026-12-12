@@ -12,6 +12,7 @@ mlruns/
 mlartifacts/
 mlflow.db
 .env
+api/artefacts/
 
 # systeme
 .vscode/
