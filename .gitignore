@@ -1,0 +1,18 @@
+# environnement
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# les donnees sont ignorees par les .gitignore que DVC cree lui-meme (dvc add, dvc repro)
+
+# MLflow local, secrets
+mlruns/
+mlartifacts/
+.env
+
+# systeme
+.vscode/
+.DS_Store
+Thumbs.db

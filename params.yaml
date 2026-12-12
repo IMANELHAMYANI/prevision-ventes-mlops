@@ -1,0 +1,28 @@
+donnees:
+  debut: "2013-01-01"        # premier jour du fichier train.csv de Favorita
+  fin: "2017-08-15"          # dernier jour du fichier train.csv de Favorita
+
+preparation:
+  date_seisme: "2016-04-16"  # seisme en Equateur : ventes perturbees
+  semaines_seisme: 4         # nombre de semaines marquees apres le seisme
+
+decoupage:
+  valid_debut: "2016-09-05"  # lundi : debut de la periode de validation (reglages)
+  test_debut: "2017-03-06"   # lundi : debut de la periode de test (jamais vue avant l'evaluation finale)
+
+reference:
+  nb_semaines: 4             # regle actuelle : moyenne des 4 dernieres semaines
+
+couts:
+  cout_stockage_hebdo: 0.02  # cout de detention d'un invendu non perissable, en part du prix, par semaine
+  taux_usd_mad: null         # null = moyenne de la serie Bank Al-Maghrib sur la periode de test
+
+succes:
+  gain_wape_min: 0.15        # le modele doit reduire le WAPE d'au moins 15 % par rapport a la regle
+  gain_cout_min: 0.15        # et le cout en MAD d'au moins 15 %
+
+meteo:
+  parametres: [T2M, T2M_MAX, PRECTOTCORR]   # temperature moyenne, maximale, pluie (mm/jour)
+
+osm:
+  rayon_m: 5000              # rayon autour du centre-ville pour compter les commerces

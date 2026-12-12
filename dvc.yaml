@@ -1,0 +1,66 @@
+stages:
+  ingest_meteo:
+    cmd: python -m src.ingest_meteo
+    deps:
+      - src/ingest_meteo.py
+      - data/ref/villes.csv
+    params:
+      - donnees
+      - meteo
+    outs:
+      - data/external/meteo.csv
+
+  ingest_osm:
+    cmd: python -m src.ingest_osm
+    deps:
+      - src/ingest_osm.py
+      - data/ref/villes.csv
+    params:
+      - osm
+    outs:
+      - data/external/osm.csv
+
+  ingest_change:
+    cmd: python -m src.ingest_change
+    deps:
+      - src/ingest_change.py
+      - data/raw/bam
+    outs:
+      - data/interim/usd_mad.csv
+
+  preparer:
+    cmd: python -m src.preparer
+    deps:
+      - src/preparer.py
+      - src/utils.py
+      - data/raw/favorita
+      - data/external/meteo.csv
+      - data/external/osm.csv
+    params:
+      - donnees
+      - preparation
+    outs:
+      - data/processed/hebdo.parquet
+    metrics:
+      - reports/rapport_donnees.json:
+          cache: false
+
+  reference:
+    cmd: python -m src.reference
+    deps:
+      - src/reference.py
+      - src/couts.py
+      - data/processed/hebdo.parquet
+      - data/interim/usd_mad.csv
+      - data/ref/rayons.csv
+    params:
+      - decoupage
+      - reference
+      - couts
+      - succes
+    metrics:
+      - reports/reference.json:
+          cache: false
+    plots:
+      - reports/reference_par_rayon.csv:
+          cache: false

@@ -1,0 +1,9 @@
+# Dependances directes du projet (J1). Les versions exactes sont figees dans requirements.txt
+# avec : pip freeze > requirements.txt
+pandas
+numpy
+pyarrow
+pyyaml
+requests
+dvc
+pytest
