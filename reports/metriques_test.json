@@ -1,0 +1,43 @@
+{
+  "modele": {
+    "wape": 0.0773,
+    "biais": -0.0104,
+    "cout_total_mad": 44454328.0,
+    "cout_rupture_mad": 32703406.0,
+    "cout_invendu_mad": 11750923.0,
+    "cout_annualise_mad": 100505438.0,
+    "nb_semaines": 23
+  },
+  "periode_test": [
+    "2017-03-06",
+    "2017-08-07"
+  ],
+  "taux_usd_mad": 9.6971,
+  "regle_actuelle": {
+    "wape": 0.0903,
+    "biais": 0.0048,
+    "cout_total_mad": 48584560.0,
+    "cout_rupture_mad": 32336639.0,
+    "cout_invendu_mad": 16247921.0,
+    "cout_annualise_mad": 109843354.0,
+    "nb_semaines": 23
+  },
+  "regle_corrigee": {
+    "wape": 0.0901,
+    "biais": 0.0061,
+    "cout_total_mad": 48217011.0,
+    "cout_rupture_mad": 31836226.0,
+    "cout_invendu_mad": 16380785.0,
+    "cout_annualise_mad": 109012373.0,
+    "nb_semaines": 23
+  },
+  "gain_wape_pct": 14.4,
+  "gain_cout_pct": 8.5,
+  "gain_annuel_mad": 9337916.0,
+  "criteres": {
+    "wape_moins_15pct": false,
+    "cout_moins_15pct": false,
+    "biais_dans_5pct": true
+  },
+  "succes": false
+}

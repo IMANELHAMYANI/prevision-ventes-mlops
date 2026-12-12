@@ -174,3 +174,68 @@ stages:
       hash: md5
       md5: f44245a456af2a7c9dd9bad0b9695e33
       size: 29502592
+  entrainer:
+    cmd: python -m src.entrainer
+    deps:
+    - path: data/interim/usd_mad.csv
+      hash: md5
+      md5: 87020bba324772469540c43bf5d0e672
+      size: 188
+    - path: data/processed/features.parquet
+      hash: md5
+      md5: f44245a456af2a7c9dd9bad0b9695e33
+      size: 29502592
+    - path: data/ref/rayons.csv
+      hash: md5
+      md5: 60bf62bcf983ee6c0a521cb0ae057b6f
+      size: 938
+    - path: src/couts.py
+      hash: md5
+      md5: 21a5018f8c569c204cf471723932f960
+      size: 3599
+    - path: src/entrainer.py
+      hash: md5
+      md5: 08487f50b04b7f3bbacf31c5b520de1c
+      size: 5463
+    - path: src/modeles.py
+      hash: md5
+      md5: b41d38b7a82b30f638f6162ddb284666
+      size: 9666
+    params:
+      params.yaml:
+        couts:
+          cout_stockage_hebdo: 0.02
+          taux_usd_mad:
+        decoupage:
+          valid_debut: '2016-09-05'
+          test_debut: '2017-03-06'
+        modele:
+          nom: ratio_l2_sans_trans_petrole
+          type: lgbm
+          cible: ratio
+          objectif: regression
+          retirer:
+          - transactions_petrole
+          n_estimators: 500
+          learning_rate: 0.05
+          num_leaves: 63
+          min_child_samples: 20
+          feature_fraction: 0.8
+        registre:
+          nom_modele: prevision-ventes
+        succes:
+          gain_wape_min: 0.15
+          gain_cout_min: 0.15
+    outs:
+    - path: models/modele.joblib
+      hash: md5
+      md5: c7be3f39c65031424332e478ce4fcea4
+      size: 3581393
+    - path: reports/metriques_test.json
+      hash: md5
+      md5: 890a5da1fef41c431eb1eb1f4a58e4bf
+      size: 1039
+    - path: reports/predictions_test.parquet
+      hash: md5
+      md5: 55fd42a5d3eb3e2110e25cb27ab9d55c
+      size: 737327

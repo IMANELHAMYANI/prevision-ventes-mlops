@@ -57,6 +57,28 @@ stages:
       - data/processed/colonnes.json:
           cache: false
 
+  entrainer:
+    cmd: python -m src.entrainer
+    deps:
+      - src/entrainer.py
+      - src/modeles.py
+      - src/couts.py
+      - data/processed/features.parquet
+      - data/ref/rayons.csv
+      - data/interim/usd_mad.csv
+    params:
+      - modele
+      - decoupage
+      - couts
+      - succes
+      - registre
+    outs:
+      - models/modele.joblib
+      - reports/predictions_test.parquet
+    metrics:
+      - reports/metriques_test.json:
+          cache: false
+
   reference:
     cmd: python -m src.reference
     deps:

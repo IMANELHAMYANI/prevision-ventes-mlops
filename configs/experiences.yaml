@@ -1,0 +1,52 @@
+# Experiences comparees du J2. Toutes sont evaluees sur la meme periode de validation
+# (05/09/2016 -> 27/02/2017, Noel compris), avec les memes metriques (WAPE, biais, cout en MAD).
+# La periode de test n'est jamais utilisee ici.
+#
+# type    : reference (sans apprentissage) | ridge | lgbm
+# cible   : brute (ventes) | log (log(1 + ventes)) | ratio (ventes / niveau habituel du couple)
+# retirer : groupes de variables retires (ablation) : externes, promo, fermetures, calendrier
+
+experiences:
+  # --- references
+  - {nom: regle_actuelle, type: reference}
+  - {nom: regle_corrigee, type: reference}
+  - {nom: ridge_log, type: ridge, cible: log, alpha: 1.0}
+
+  # --- 1er essai : LightGBM sur le volume (biais negatif : les arbres n'extrapolent pas la croissance)
+  - {nom: lgbm_log_l2, type: lgbm, cible: log, objectif: regression}
+  - {nom: lgbm_log_pondere, type: lgbm, cible: log, objectif: regression, pondere: true}
+  - {nom: lgbm_brute_l1, type: lgbm, cible: brute, objectif: l1}
+  - {nom: lgbm_tweedie_1.2, type: lgbm, cible: brute, objectif: tweedie, tweedie_p: 1.2}
+  - {nom: lgbm_tweedie_1.5, type: lgbm, cible: brute, objectif: tweedie, tweedie_p: 1.5}
+
+  # --- 2e essai : LightGBM sur le rapport au niveau habituel (L1 pondere = WAPE exact)
+  - {nom: lgbm_ratio_l1, type: lgbm, cible: ratio, objectif: l1}
+  - {nom: lgbm_ratio_l2, type: lgbm, cible: ratio, objectif: regression}
+  - {nom: lgbm_ratio_l1_non_pondere, type: lgbm, cible: ratio, objectif: l1, pondere_niveau: false}
+  - {nom: lgbm_ratio_l1_31feuilles, type: lgbm, cible: ratio, objectif: l1, num_leaves: 31}
+  - {nom: lgbm_ratio_l1_127feuilles, type: lgbm, cible: ratio, objectif: l1, num_leaves: 127}
+  - {nom: lgbm_ratio_l1_lent, type: lgbm, cible: ratio, objectif: l1, learning_rate: 0.03, n_estimators: 1000}
+  - {nom: lgbm_ratio_l1_min100, type: lgbm, cible: ratio, objectif: l1, min_child_samples: 100, feature_fraction: 0.6}
+
+  # --- ablations sur le modele ratio L1 : ce que chaque groupe de variables rapporte
+  - {nom: ablation_sans_externes, type: lgbm, cible: ratio, objectif: l1, retirer: [externes]}
+  - {nom: ablation_sans_promo, type: lgbm, cible: ratio, objectif: l1, retirer: [promo]}
+  - {nom: ablation_sans_fermetures, type: lgbm, cible: ratio, objectif: l1, retirer: [fermetures]}
+  - {nom: ablation_sans_calendrier, type: lgbm, cible: ratio, objectif: l1, retirer: [calendrier]}
+
+  # --- 3e serie : quelle source externe gene ? (chacune retiree seule)
+  - {nom: ablation_sans_meteo, type: lgbm, cible: ratio, objectif: l1, retirer: [meteo]}
+  - {nom: ablation_sans_osm, type: lgbm, cible: ratio, objectif: l1, retirer: [osm]}
+  - {nom: ablation_sans_transactions_petrole, type: lgbm, cible: ratio, objectif: l1, retirer: [transactions_petrole]}
+
+  # --- 3e serie : meilleurs reglages sans sources externes
+  - {nom: ratio_l1_min100_sans_ext, type: lgbm, cible: ratio, objectif: l1, min_child_samples: 100, feature_fraction: 0.6, retirer: [externes]}
+  - {nom: ratio_l2_sans_ext, type: lgbm, cible: ratio, objectif: regression, retirer: [externes]}
+
+  # --- 3e serie : commander pour minimiser le cout (rupture plus chere qu'un invendu)
+  - {nom: ratio_quantile_055_sans_ext, type: lgbm, cible: ratio, objectif: quantile, alpha: 0.55, min_child_samples: 100, feature_fraction: 0.6, retirer: [externes]}
+  - {nom: ratio_quantile_065_sans_ext, type: lgbm, cible: ratio, objectif: quantile, alpha: 0.65, min_child_samples: 100, feature_fraction: 0.6, retirer: [externes]}
+  - {nom: ratio_quantile_075_sans_ext, type: lgbm, cible: ratio, objectif: quantile, alpha: 0.75, min_child_samples: 100, feature_fraction: 0.6, retirer: [externes]}
+
+  # --- garder meteo et OSM ? (on ne retire que transactions et petrole)
+  - {nom: ratio_l2_sans_trans_petrole, type: lgbm, cible: ratio, objectif: regression, retirer: [transactions_petrole]}

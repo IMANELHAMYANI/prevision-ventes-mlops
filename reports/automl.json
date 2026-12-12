@@ -1,0 +1,40 @@
+{
+  "budget_s": 300,
+  "duree_s": 299.6,
+  "meilleur_estimateur": "lgbm",
+  "meilleure_config": {
+    "n_estimators": 1336,
+    "num_leaves": 342,
+    "min_child_samples": 18,
+    "learning_rate": 0.06251445963894744,
+    "log_max_bin": 7,
+    "colsample_bytree": 0.863685847711713,
+    "reg_alpha": 0.05255288150149502,
+    "reg_lambda": 0.002544205972489693
+  },
+  "perte_validation_par_estimateur": {
+    "lgbm": 0.08778,
+    "xgboost": 0.10148,
+    "rf": 0.1064,
+    "extra_tree": 0.10625
+  },
+  "flaml": {
+    "wape": 0.088,
+    "biais": 0.0058,
+    "cout_total_mad": 52960247.0,
+    "cout_rupture_mad": 34568275.0,
+    "cout_invendu_mad": 18391972.0,
+    "cout_annualise_mad": 105920494.0,
+    "nb_semaines": 26
+  },
+  "reference_simple_regle_actuelle": {
+    "wape": 0.1207,
+    "biais": -0.0126,
+    "cout_total_mad": 75985252.0,
+    "cout_rupture_mad": 55490055.0,
+    "cout_invendu_mad": 20495197.0,
+    "cout_annualise_mad": 151970504.0,
+    "nb_semaines": 26
+  },
+  "gain_vs_reference_pct": 30.3
+}

@@ -10,6 +10,7 @@ __pycache__/
 # MLflow local, secrets
 mlruns/
 mlartifacts/
+mlflow.db
 .env
 
 # systeme

@@ -26,3 +26,22 @@ meteo:
 
 osm:
   rayon_m: 5000              # rayon autour du centre-ville pour compter les commerces
+
+modele:                      # configuration retenue apres les experiences MLflow (configs/experiences.yaml)
+  nom: ratio_l2_sans_trans_petrole
+  type: lgbm
+  cible: ratio
+  objectif: regression
+  retirer: [transactions_petrole]
+  n_estimators: 500
+  learning_rate: 0.05
+  num_leaves: 63
+  min_child_samples: 20
+  feature_fraction: 0.8
+
+automl:
+  budget_s: 300              # temps de recherche FLAML, en secondes
+  estimateurs: [lgbm, xgboost, rf, extra_tree]
+
+registre:
+  nom_modele: prevision-ventes

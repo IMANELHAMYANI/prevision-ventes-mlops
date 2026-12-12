@@ -1,0 +1,3 @@
+nom,wape,biais,cout_total_mad,cout_rupture_mad,cout_invendu_mad,cout_annualise_mad,nb_semaines,duree_s,nb_variables
+ratio_l2_sans_trans_petrole,0.0885,0.003,53747182.0,36099200.0,17647981.0,107494363.0,26,9.4,43
+ratio_l2_sans_ext,0.0893,0.0034,53440437.0,36328334.0,17112103.0,106880875.0,26,9.4,38
