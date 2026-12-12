@@ -1,0 +1,6 @@
+outs:
+- md5: 9fec79a5491c7f3bf96c1c179e07b932.dir
+  size: 257
+  nfiles: 1
+  hash: md5
+  path: bam
