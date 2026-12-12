@@ -61,6 +61,9 @@ class Prevision(BaseModel):
     ecart_cout_mad: Optional[float] = Field(None, description="cout regle - cout commande conseillee (MAD), si ventes connues")
     perissable: bool
     scenario_applique: bool
+    promo_prevue: float = Field(..., description="nombre moyen d'articles en promotion prevu cette semaine")
+    jours_ouverts: int
+    feries: int
 
 
 class ReponsePrevision(Prevision):

@@ -1,0 +1,16 @@
+<form class="filtres carte" method="get" data-auto>
+  <label class="champ">
+    <span class="champ-nom">Magasin</span>
+    <select name="magasin">
+      {% for m in magasins %}<option value="{{ m.store_nbr }}" {% if m.store_nbr == magasin %}selected{% endif %}>{{ m.libelle }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="champ">
+    <span class="champ-nom">Semaine</span>
+    <select name="semaine">
+      {% for s in semaines %}<option value="{{ s.valeur }}" {% if s.valeur == semaine %}selected{% endif %}>{{ s.libelle }}</option>{% endfor %}
+    </select>
+  </label>
+  <p class="filtres-info">{{ magasin_info.city }}{% if magasin_info.format %}, magasin {{ magasin_info.format }}{% endif %}</p>
+  <noscript><button class="bouton" type="submit">Afficher</button></noscript>
+</form>

@@ -1,0 +1,8 @@
+{% extends "commandes/base.html" %}
+{% block contenu %}
+<section class="carte grand-vide">
+  <h2>Cette page n'a pas encore été consultée sur cet appareil</h2>
+  <p>Votre appareil n'est pas connecté. Les pages déjà ouvertes restent disponibles : revenez en arrière pour les retrouver, ou réessayez quand la connexion sera rétablie.</p>
+  <button class="bouton bouton-principal" type="button" onclick="location.reload()">Réessayer</button>
+</section>
+{% endblock %}

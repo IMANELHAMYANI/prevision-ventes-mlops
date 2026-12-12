@@ -1,0 +1,14 @@
+{% load humanize l10n outils %}<tr>
+  <th scope="row">
+    <span class="nom-rayon">{{ l.nom }}</span>
+    {% if l.promo_prevue > 0 %}<span class="etiquette-promo" title="Promotion prévue : {{ l.promo_prevue }} articles en moyenne">Promo</span>{% endif %}
+    {% if l.jours_ouverts < 7 %}<span class="pastille">{{ l.jours_ouverts }} j. d'ouverture</span>{% endif %}
+  </th>
+  <td class="col-barre"><span class="barre" aria-hidden="true">
+    <span class="barre-commande{% if l.perissable %} frais{% endif %}" style="--part: {{ l.part_commande|unlocalize }}%; --i: {{ forloop.counter0|unlocalize }}"></span>
+  </span></td>
+  <td class="num quantite">{{ l.commande_conseillee|floatformat:"0g" }}</td>
+  <td class="num">{{ l.prevision|floatformat:"0g" }}</td>
+  <td class="num marge">{% if l.marge >= 0.5 %}+{{ l.marge|floatformat:"0g" }}{% elif l.marge <= -0.5 %}−{{ l.marge|absolu|floatformat:"0g" }}{% else %}0{% endif %}</td>
+  <td><a class="lien-detail" href="{{ l.lien }}" aria-label="Prévision détaillée : {{ l.nom }}">Détail</a></td>
+</tr>

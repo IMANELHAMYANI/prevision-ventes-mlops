@@ -18,3 +18,7 @@ api/artefacts/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# application web
+web/web.sqlite3
+web/staticfiles/

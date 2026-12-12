@@ -1,0 +1,112 @@
+{% load static %}<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ titre }} | Commande de la semaine</title>
+  <meta name="theme-color" content="#14513A">
+  <link rel="icon" href="{% static 'commandes/icone.svg' %}" type="image/svg+xml">
+  <link rel="manifest" href="{% static 'commandes/manifest.json' %}">
+  <link rel="preload" href="{% static 'commandes/polices/plus-jakarta-sans-latin-600-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'commandes/style.css' %}?v=4">
+</head>
+<body data-magasin="{{ magasin|default:'' }}" data-semaine="{{ semaine|default:'' }}">
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <div class="app">
+    <aside class="laterale" id="laterale" aria-label="Menu">
+      <a class="marque" href="{% url 'tableau_de_bord' %}">
+        <svg class="marque-icone" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M6 11h14l6 5-6 5H6z"/><circle cx="19.5" cy="16" r="1.8"/></svg>
+        <span class="marque-texte">Commande<small>de la semaine</small></span>
+      </a>
+      <nav class="menu">
+        <p class="menu-groupe">Commander</p>
+        <a href="{% url 'tableau_de_bord' %}" {% if page == 'tableau' %}aria-current="page"{% endif %}>{% include "commandes/_icone.html" with nom="tableau" %}Tableau de bord</a>
+        <a href="{% url 'prevision' %}" {% if page == 'prevision' %}aria-current="page"{% endif %}>{% include "commandes/_icone.html" with nom="prevision" %}Nouvelle prévision</a>
+        <a href="{% url 'bon_commande' %}" {% if page == 'commande' %}aria-current="page"{% endif %}>{% include "commandes/_icone.html" with nom="commande" %}Bon de commande</a>
+        <p class="menu-groupe">Suivre</p>
+        <a href="{% url 'historique' %}" {% if page == 'historique' %}aria-current="page"{% endif %}>{% include "commandes/_icone.html" with nom="historique" %}Historique</a>
+        <a href="{% url 'modele' %}" {% if page == 'modele' %}aria-current="page"{% endif %}>{% include "commandes/_icone.html" with nom="modele" %}Comment ça marche</a>
+      </nav>
+      <div class="aide-carte">
+        <p class="aide-titre">Une question ?</p>
+        <p>L'assistant explique les quantités et donne une prévision en quelques secondes.</p>
+        <button class="bouton bouton-clair" type="button" data-ouvrir-chat>{% include "commandes/_icone.html" with nom="assistant" %}Ouvrir l'assistant</button>
+      </div>
+    </aside>
+
+    <div class="zone">
+      <header class="haut">
+        <button class="bouton-menu" type="button" aria-controls="laterale" aria-expanded="false" data-menu>
+          {% include "commandes/_icone.html" with nom="menu" %}<span class="sr">Ouvrir le menu</span>
+        </button>
+        <div class="haut-titres">
+          <h1 class="haut-titre">{{ titre }}</h1>
+          {% if sous_titre %}<p class="haut-sous-titre">{{ sous_titre }}</p>{% endif %}
+        </div>
+        <span class="etat{% if service_hors_ligne %} etat-hors-ligne{% endif %}" role="status">
+          <span class="voyant" aria-hidden="true"></span>{% if service_hors_ligne %}Mode hors ligne{% else %}Prévisions à jour{% endif %}
+        </span>
+      </header>
+
+      <div class="bandeau bandeau-reseau" id="bandeau-reseau" hidden role="status">
+        Votre appareil n'est plus connecté. Les pages déjà consultées restent lisibles ; les calculs reprendront au retour de la connexion.
+      </div>
+      {% if hors_ligne %}
+      <div class="bandeau" role="status">
+        Les prévisions ne peuvent pas être recalculées pour le moment. Vous voyez la dernière version enregistrée{% if date_copie %}, du {{ date_copie|date:"j F Y à H:i" }}{% endif %}.
+        <a href="{{ request.get_full_path }}">Réessayer</a>
+      </div>
+      {% endif %}
+
+      <main id="contenu" class="contenu">
+        {% block contenu %}{% endblock %}
+      </main>
+      <footer class="pied">
+        <span>Données Favorita 2013-2017, météo NASA POWER, OpenStreetMap, cours Bank Al-Maghrib.</span>
+        {% if modele_version %}<span>Prévisions calculées par la version {{ modele_version }} du modèle{% if modele_date %}, mise en service le {{ modele_date|date:"j F Y" }}{% endif %}.</span>{% endif %}
+      </footer>
+    </div>
+  </div>
+  <div class="voile" data-voile hidden></div>
+
+  {# ---------------------------------------------------------- assistant : bulle et fenetre de discussion #}
+  <div class="chat" data-chat data-url="{% url 'assistant_repondre' %}">
+    <section class="chat-fenetre" id="chat-fenetre" role="dialog" aria-modal="false" aria-labelledby="chat-titre" hidden>
+      <header class="chat-tete">
+        <span class="chat-avatar" aria-hidden="true">{% include "commandes/_icone.html" with nom="assistant" %}</span>
+        <div>
+          <p class="chat-titre" id="chat-titre">Assistant commandes</p>
+          <p class="chat-statut"><span class="voyant" aria-hidden="true"></span>Répond tout de suite</p>
+        </div>
+        <button class="chat-fermer" type="button" data-fermer-chat aria-label="Fermer l'assistant">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="chat-messages" id="chat-messages" aria-live="polite">
+        <div class="bulle bulle-assistant">Bonjour ! Je peux vous donner une prévision (« prévision magasin 44 boissons ») ou expliquer comment les quantités sont calculées.</div>
+      </div>
+      <div class="chat-suggestions" id="chat-suggestions">
+        <button type="button">Pourquoi commander plus que prévu ?</button>
+        <button type="button">Comment tester une promotion ?</button>
+        <button type="button">Est-ce fiable ?</button>
+        <button type="button">Combien ça rapporte ?</button>
+      </div>
+      <form class="chat-saisie" id="chat-saisie">
+        <label class="sr" for="chat-question">Votre message</label>
+        <input id="chat-question" type="text" maxlength="300" autocomplete="off" placeholder="Écrivez votre message…" required>
+        <button type="submit" aria-label="Envoyer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+    </section>
+    <button class="chat-bouton" type="button" aria-controls="chat-fenetre" aria-expanded="false" data-basculer-chat>
+      <span class="chat-bouton-ouvrir">{% include "commandes/_icone.html" with nom="assistant" %}</span>
+      <span class="sr">Ouvrir l'assistant</span>
+    </button>
+  </div>
+
+  <div class="infobulle" id="infobulle" hidden></div>
+  {% csrf_token %}
+  <script src="{% static 'commandes/app.js' %}?v=4" defer></script>
+</body>
+</html>

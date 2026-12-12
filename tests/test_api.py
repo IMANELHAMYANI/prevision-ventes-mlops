@@ -91,3 +91,10 @@ def test_historique(client, exemple):
     r = client.get("/v1/historique", params={"store_nbr": exemple["store_nbr"], "family": "produce"},
                    headers=entetes())
     assert r.status_code == 200 and len(r.json()) == 26
+
+
+def test_historique_magasin(client, exemple):
+    r = client.get("/v1/historique/magasin", params={"store_nbr": exemple["store_nbr"]}, headers=entetes())
+    assert r.status_code == 200
+    points = r.json()
+    assert len(points) == 26 and all(p["commande_conseillee"] >= 0 for p in points)

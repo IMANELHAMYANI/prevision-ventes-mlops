@@ -1,0 +1,113 @@
+{% extends "commandes/base.html" %}{% load humanize outils l10n %}
+{% block contenu %}
+{% include "commandes/_filtres.html" %}
+
+<section class="banniere" aria-labelledby="titre-banniere">
+  <div class="banniere-texte">
+    <p class="banniere-contexte">Semaine du {{ semaine_date|date:"j F Y" }}, {{ magasin_info.libelle }}</p>
+    <h2 id="titre-banniere" class="banniere-titre">{{ d.total_commande|floatformat:"0g" }} unités à commander</h2>
+    <p class="banniere-phrase">Réparties sur {{ d.lignes|length }} rayons, dont {{ frais|floatformat:"0g" }} en produits frais. La quantité tient compte des promotions, des jours fériés et des fermetures prévus.</p>
+    <div class="actions">
+      <a class="bouton bouton-blanc" href="{% url 'bon_commande' %}?magasin={{ magasin }}&semaine={{ semaine }}">{% include "commandes/_icone.html" with nom="commande" %}Voir le bon de commande</a>
+      <a class="bouton bouton-transparent" href="{% url 'prevision' %}?magasin={{ magasin }}&semaine={{ semaine }}">{% include "commandes/_icone.html" with nom="prevision" %}Lancer une prévision</a>
+    </div>
+  </div>
+  <div class="banniere-carte">
+    <p class="banniere-carte-nom">Ventes prévues cette semaine</p>
+    <p class="banniere-carte-valeur">{{ total_prevision|floatformat:"0g" }} <span>unités</span></p>
+    <p class="banniere-carte-pied">La commande ajoute une marge de sécurité de {{ marge|floatformat:"0g" }} unités sur les rayons où un surplus se garde</p>
+  </div>
+</section>
+
+<section class="indicateurs" aria-label="Indicateurs de la semaine">
+  <article class="indicateur">
+    <div class="indicateur-tete"><span class="pastille-icone vert">{% include "commandes/_icone.html" with nom="prevision" %}</span><h2>Marge de sécurité</h2></div>
+    <p class="indicateur-valeur">+{{ marge|floatformat:"0g" }}</p>
+    <p class="indicateur-pied"><span class="tendance">+{{ marge_pct|floatformat:1 }} %</span> d'unités au-dessus des ventes prévues, pour éviter les ruptures</p>
+  </article>
+  <article class="indicateur">
+    <div class="indicateur-tete"><span class="pastille-icone vert">{% include "commandes/_icone.html" with nom="panier" %}</span><h2>Produits frais</h2></div>
+    <p class="indicateur-valeur">{{ frais|floatformat:"0g" }}</p>
+    <p class="indicateur-pied"><span class="tendance neutre">{{ part_frais }} %</span> de la commande, commandés au plus juste</p>
+  </article>
+  <article class="indicateur">
+    <div class="indicateur-tete"><span class="pastille-icone bleu">{% include "commandes/_icone.html" with nom="rayon" %}</span><h2>Épicerie et bazar</h2></div>
+    <p class="indicateur-valeur">{{ epicerie|floatformat:"0g" }}</p>
+    <p class="indicateur-pied"><span class="tendance neutre">{{ part_epicerie }} %</span> de la commande, avec une marge de sécurité</p>
+  </article>
+  <article class="indicateur">
+    <div class="indicateur-tete"><span class="pastille-icone jaune">{% include "commandes/_icone.html" with nom="promo" %}</span><h2>Rayons en promotion</h2></div>
+    <p class="indicateur-valeur">{{ nb_promos }}<span class="indicateur-sur"> / {{ d.lignes|length }}</span></p>
+    <p class="indicateur-pied">Pris en compte dans les quantités</p>
+  </article>
+</section>
+
+<div class="grille-2-1">
+  <section class="carte">
+    <header class="carte-tete">
+      <div><h2>Ventes et commandes du magasin</h2><p>26 dernières semaines, tous rayons. Survolez le graphique pour le détail.</p></div>
+      <div class="legende-courbes">
+        <span><i class="cle cle-reel"></i>Ventes réelles</span>
+        <span><i class="cle cle-prevision"></i>Prévision</span>
+        <span><i class="cle cle-commande"></i>Commande conseillée</span>
+      </div>
+    </header>
+    {{ graphique|safe }}
+  </section>
+
+  <section class="carte">
+    <header class="carte-tete"><div><h2>Répartition</h2><p>De la commande de la semaine</p></div></header>
+    <div class="anneau" style="--part: {{ part_frais|unlocalize }}" role="img" aria-label="Frais : {{ part_frais }} % de la commande">
+      <div class="anneau-centre"><strong>{{ part_frais }} %</strong><span>de frais</span></div>
+    </div>
+    <dl class="repartition">
+      <div><dt><i class="puce puce-frais"></i>Frais</dt><dd>{{ frais|floatformat:"0g" }}</dd></div>
+      <div><dt><i class="puce puce-epicerie"></i>Épicerie et bazar</dt><dd>{{ epicerie|floatformat:"0g" }}</dd></div>
+    </dl>
+  </section>
+</div>
+
+<div class="grille-3">
+  <section class="carte">
+    <header class="carte-tete"><div><h2>Plus gros rayons</h2><p>Quantités à commander</p></div>
+      <a class="lien-carte" href="{% url 'bon_commande' %}?magasin={{ magasin }}&semaine={{ semaine }}">Tout voir</a></header>
+    <ol class="classement">
+      {% for l in premiers %}
+      <li><a href="{{ l.lien }}">
+        <span class="classement-nom">{{ l.nom }}</span>
+        <span class="classement-valeur">{{ l.commande_conseillee|floatformat:"0g" }}</span>
+        <span class="mini-barre{% if l.perissable %} frais{% endif %}"><span style="width: {{ l.part_commande|unlocalize }}%"></span></span>
+      </a></li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <section class="carte">
+    <header class="carte-tete"><div><h2>Promotions de la semaine</h2><p>Articles en promotion par jour</p></div></header>
+    {% if promos %}
+    <ul class="liste-simple">
+      {% for l in promos %}
+      <li><a href="{{ l.lien }}"><span class="etiquette-promo">Promo</span>{{ l.nom }}<span class="liste-droite">{{ l.promo_prevue|floatformat:1 }}</span></a></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="vide-carte">Aucune promotion prévue cette semaine.</p>{% endif %}
+  </section>
+
+  <section class="carte">
+    <header class="carte-tete"><div><h2>Dernières prévisions</h2><p>Lancées depuis l'application</p></div>
+      <a class="lien-carte" href="{% url 'historique' %}">Historique</a></header>
+    {% if recentes %}
+    <ul class="liste-simple">
+      {% for c in recentes %}
+      <li><span class="liste-icone">{% include "commandes/_icone.html" with nom="prevision" %}</span><span>{% if c.rayon %}{{ c.rayon|rayon_fr }}{% else %}Tous rayons{% endif %}<small class="liste-sous">Magasin {{ c.magasin }}</small></span><span class="liste-droite">{{ c.commande|floatformat:"0g" }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="vide-carte">
+      <p>Aucune prévision lancée pour l'instant.</p>
+      <a class="bouton bouton-principal" href="{% url 'prevision' %}?magasin={{ magasin }}&semaine={{ semaine }}">{% include "commandes/_icone.html" with nom="prevision" %}Lancer une prévision</a>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

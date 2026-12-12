@@ -1,0 +1,9 @@
+{% extends "commandes/base.html" %}
+{% block contenu %}
+<section class="carte carte-erreur grand-vide">
+  <h2>Les prévisions ne sont pas disponibles</h2>
+  <p>{{ erreur }}</p>
+  <p>Réessayez dans quelques instants. Si le problème continue, prévenez le responsable informatique.</p>
+  <a class="bouton bouton-principal" href="{{ request.get_full_path }}">Réessayer</a>
+</section>
+{% endblock %}

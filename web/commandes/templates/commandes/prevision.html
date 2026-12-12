@@ -1,0 +1,111 @@
+{% extends "commandes/base.html" %}{% load humanize outils l10n %}
+{% block contenu %}
+<div class="grille-prevision">
+  <form class="carte formulaire" method="get" id="formulaire-prevision">
+    <input type="hidden" name="lancer" value="1">
+    <header class="carte-tete"><div><h2>Paramètres</h2><p>Ce que vous voulez prévoir</p></div></header>
+
+    <label class="champ">
+      <span class="champ-nom">Magasin</span>
+      <select name="magasin">
+        {% for m in magasins %}<option value="{{ m.store_nbr }}" {% if m.store_nbr == magasin %}selected{% endif %}>{{ m.libelle }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="champ">
+      <span class="champ-nom">Rayon</span>
+      <select name="rayon">
+        <optgroup label="Frais">{% for code, nom in rayons.frais %}<option value="{{ code }}" {% if code == rayon %}selected{% endif %}>{{ nom }}</option>{% endfor %}</optgroup>
+        <optgroup label="Épicerie et bazar">{% for code, nom in rayons.epicerie %}<option value="{{ code }}" {% if code == rayon %}selected{% endif %}>{{ nom }}</option>{% endfor %}</optgroup>
+      </select>
+    </label>
+    <label class="champ">
+      <span class="champ-nom">Semaine</span>
+      <select name="semaine">
+        {% for s in semaines %}<option value="{{ s.valeur }}" {% if s.valeur == semaine %}selected{% endif %}>{{ s.libelle }}</option>{% endfor %}
+      </select>
+    </label>
+
+    <fieldset class="hypotheses">
+      <legend>Hypothèses de la semaine</legend>
+      <p class="aide">« Prévu » reprend ce qui est planifié pour la semaine choisie. Changez une valeur pour simuler une autre situation.</p>
+      <label class="champ">
+        <span class="champ-nom">Articles en promotion (moyenne par jour)</span>
+        <span class="curseur-double">
+          <input type="range" min="0" max="60" step="1" value="{% if 'promo_moy' in hypotheses %}{{ valeurs.promo_moy|unlocalize }}{% elif lance %}{{ prevues.promo_moy|unlocalize }}{% else %}0{% endif %}" data-lie="promo" aria-label="Articles en promotion">
+          <input type="number" name="promo" min="0" max="1000" step="1" inputmode="numeric" value="{% if 'promo_moy' in hypotheses %}{{ valeurs.promo_moy|unlocalize }}{% endif %}" placeholder="{% if lance %}prévu : {{ prevues.promo_moy }}{% else %}prévu{% endif %}" data-lie="promo">
+        </span>
+      </label>
+      <div class="champ">
+        <span class="champ-nom" id="nom-jours">Jours d'ouverture</span>
+        <div class="segments" role="radiogroup" aria-labelledby="nom-jours">
+          <label class="segment-prevu"><input type="radio" name="jours" value="" {% if 'n_jours_ouverts' not in hypotheses %}checked{% endif %}><span>Prévu{% if lance %} ({{ prevues.n_jours_ouverts }}){% endif %}</span></label>
+          {% for j in "01234567" %}<label><input type="radio" name="jours" value="{{ j }}" {% if 'n_jours_ouverts' in hypotheses and j == valeurs.n_jours_ouverts|stringformat:"d" %}checked{% endif %}><span>{{ j }}</span></label>{% endfor %}
+        </div>
+      </div>
+      <div class="champ">
+        <span class="champ-nom" id="nom-feries">Jours fériés</span>
+        <div class="segments" role="radiogroup" aria-labelledby="nom-feries">
+          <label class="segment-prevu"><input type="radio" name="feries" value="" {% if 'nb_feries' not in hypotheses %}checked{% endif %}><span>Prévu{% if lance %} ({{ prevues.nb_feries }}){% endif %}</span></label>
+          {% for j in "0123" %}<label><input type="radio" name="feries" value="{{ j }}" {% if 'nb_feries' in hypotheses and j == valeurs.nb_feries|stringformat:"d" %}checked{% endif %}><span>{{ j }}</span></label>{% endfor %}
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="formulaire-actions">
+      <button class="bouton bouton-principal bouton-large" type="submit">{% include "commandes/_icone.html" with nom="lancer" %}Lancer la prévision</button>
+      {% if lance %}<a class="bouton" href="?magasin={{ magasin }}&rayon={{ rayon }}&semaine={{ semaine }}&lancer=1">Revenir aux valeurs prévues</a>{% endif %}
+    </div>
+  </form>
+
+  <section class="resultat" aria-live="polite">
+    {% if erreur %}
+      <div class="carte carte-erreur"><h2>La prévision n'a pas pu être calculée</h2><p>{{ erreur }}</p></div>
+    {% elif not lance %}
+      <div class="carte attente">
+        {% include "commandes/_icone.html" with nom="prevision" %}
+        <h2>Votre prévision s'affichera ici</h2>
+        <p>Choisissez un magasin, un rayon et une semaine, puis cliquez sur « Lancer la prévision ». Vous obtiendrez la quantité à commander, les ventes attendues et l'historique du rayon.</p>
+      </div>
+    {% else %}
+      <article class="carte carte-resultat">
+        <div class="resultat-entete">
+          <p class="resultat-contexte">{{ nom }}, {{ magasin_info.libelle }}, semaine du {{ semaine_date|date:"j F Y" }}</p>
+          <p class="resultat-titre">Commandez <strong>{{ r.commande_conseillee|floatformat:"0g" }}</strong> unités</p>
+        </div>
+        <div class="resultat-corps">
+        {% if hypotheses %}
+        <p class="resultat-hypothese">Avec vos hypothèses : {% if ecart_base >= 0 %}{{ ecart_base|floatformat:"0g" }} de plus{% else %}{{ ecart_base|absolu|floatformat:"0g" }} de moins{% endif %} que pour la semaine prévue ({{ base.commande_conseillee|floatformat:"0g" }}).</p>
+        {% endif %}
+        <dl class="tuiles">
+          <div><dt>Ventes prévues</dt><dd>{{ r.prevision|floatformat:"0g" }}</dd></div>
+          <div><dt>Marge de sécurité</dt><dd>{% if marge_r >= 0 %}+{% else %}−{% endif %}{{ marge_r|absolu|floatformat:"0g" }}</dd></div>
+          <div><dt>Ventes réelles</dt><dd>{% if r.ventes_reelles is not None %}{{ r.ventes_reelles|floatformat:"0g" }}{% else %}–{% endif %}</dd></div>
+          <div><dt>Coefficient</dt><dd>× {{ r.coefficient_commande|floatformat:2 }}</dd></div>
+        </dl>
+        <p class="resultat-explication">
+          {% if r.perissable %}Produit frais : la commande suit la prévision au plus près, pour limiter ce qui sera jeté.
+          {% elif r.coefficient_commande > 1 %}La commande dépasse la prévision : pour ce rayon, manquer une vente coûte plus cher que garder un surplus en réserve.
+          {% else %}La commande suit la prévision.{% endif %}
+          {% if r.promo_prevue > 0 and not hypotheses %} Une promotion est prévue ({{ r.promo_prevue|floatformat:1 }} articles en moyenne).{% endif %}
+        </p>
+        <a class="lien-carte" href="{{ lien_commande }}">Voir tout le bon de commande du magasin</a>
+        </div>
+      </article>
+
+      {% if graphique %}
+      <section class="carte">
+        <header class="carte-tete">
+          <div><h2>Historique du rayon</h2><p>26 dernières semaines. Survolez le graphique pour le détail.</p></div>
+          <div class="legende-courbes">
+            <span><i class="cle cle-reel"></i>Ventes réelles</span>
+            <span><i class="cle cle-prevision"></i>Prévision</span>
+            <span><i class="cle cle-semaine"></i>Semaine choisie</span>
+          </div>
+        </header>
+        {{ graphique|safe }}
+      </section>
+      {% endif %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

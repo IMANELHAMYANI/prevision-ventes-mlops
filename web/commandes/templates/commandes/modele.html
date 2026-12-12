@@ -1,0 +1,54 @@
+{% extends "commandes/base.html" %}{% load humanize outils %}
+{% block contenu %}
+{% if erreur and not info %}<div class="carte carte-erreur"><h2>Informations indisponibles</h2><p>{{ erreur }}</p></div>{% endif %}
+
+{% if info %}
+<section class="indicateurs" aria-label="Résultats du modèle">
+  <article class="indicateur">
+    <div class="indicateur-tete"><span class="pastille-icone vert">{% include "commandes/_icone.html" with nom="modele" %}</span><h2>Version du modèle</h2></div>
+    <p class="indicateur-valeur">{{ info.version }}</p>
+    <p class="indicateur-pied">Mise en service le {{ modele_date|date:"j F Y" }}</p>
+  </article>
+  {% with m=info.metriques %}
+  <article class="indicateur">
+    <div class="indicateur-tete"><span class="pastille-icone vert">{% include "commandes/_icone.html" with nom="prevision" %}</span><h2>Erreur de prévision</h2></div>
+    <p class="indicateur-valeur">{{ m.wape_test|pourcent|floatformat:1 }}<span> %</span></p>
+    <p class="indicateur-pied">des volumes, en moyenne (ancienne méthode : {{ m.wape_test_regle_actuelle|default:0.0903|pourcent|floatformat:1 }} %)</p>
+  </article>
+  <article class="indicateur">
+    <div class="indicateur-tete"><span class="pastille-icone bleu">{% include "commandes/_icone.html" with nom="ecart" %}</span><h2>Coût des erreurs</h2></div>
+    <p class="indicateur-valeur">−{{ m.gain_cout_pct|floatformat:0 }}<span> %</span></p>
+    <p class="indicateur-pied">ruptures et invendus, comparé à l'ancienne méthode</p>
+  </article>
+  <article class="indicateur">
+    <div class="indicateur-tete"><span class="pastille-icone jaune">{% include "commandes/_icone.html" with nom="dirham" %}</span><h2>Gain estimé</h2></div>
+    <p class="indicateur-valeur">{{ m.gain_annuel_mad|millions|floatformat:1 }}<span> M MAD / an</span></p>
+    <p class="indicateur-pied">pour les 54 magasins</p>
+  </article>
+  {% endwith %}
+</section>
+{% endif %}
+
+<div class="grille-2">
+  <section class="carte texte">
+    <h2>Comment sont calculées les quantités</h2>
+    <ol class="etapes">
+      <li><strong>Prévoir les ventes.</strong> Un modèle d'apprentissage automatique estime les ventes de la semaine à partir du niveau habituel du rayon, des promotions prévues, des jours fériés et des fermetures, de la saison et de la météo des semaines précédentes. Il a appris sur les ventes de 54 magasins entre 2013 et 2016.</li>
+      <li><strong>Décider de la commande.</strong> La prévision est multipliée par un coefficient propre au rayon : au-dessus de 1 pour l'épicerie et le bazar (jusqu'à 1,30), proche de 1 pour le frais, où un invendu est jeté.</li>
+      <li><strong>Se mettre à jour.</strong> Chaque lundi, le modèle est réentraîné avec la semaine écoulée. Une nouvelle version n'est mise en service que si elle fait mieux que la version en place.</li>
+    </ol>
+    <p class="note">Résultats mesurés sur 23 semaines (mars à août 2017) que le modèle n'avait jamais vues. Les montants en dirhams reposent sur des hypothèses de prix et de marges par rayon, l'enseigne ne publiant pas ses prix ; ils indiquent un ordre de grandeur.</p>
+  </section>
+  <section class="carte texte">
+    <h2>Données utilisées</h2>
+    <ul class="liste-simple liste-sources">
+      <li><span>Ventes, promotions, magasins, jours fériés</span><span class="liste-droite">Favorita (Kaggle)</span></li>
+      <li><span>Température et pluie par ville</span><span class="liste-droite">NASA POWER</span></li>
+      <li><span>Commerces autour de chaque ville</span><span class="liste-droite">OpenStreetMap</span></li>
+      <li><span>Cours du dollar en dirhams</span><span class="liste-droite">Bank Al-Maghrib</span></li>
+    </ul>
+    <h2>Données personnelles</h2>
+    <p>L'application ne traite aucune donnée personnelle : les ventes sont agrégées par magasin et par rayon. Elle n'est pas concernée par une déclaration à la CNDP au titre de la loi 09-08.</p>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "commandes/base.html" %}{% load humanize outils l10n %}
+{% block contenu %}
+{% include "commandes/_filtres.html" %}
+
+<section class="carte">
+  <header class="carte-tete carte-tete-commande">
+    <div>
+      <p class="resultat-contexte">{{ magasin_info.libelle }}, semaine du {{ semaine_date|date:"j F Y" }}</p>
+      <h2 class="titre-commande">Commandez {{ d.total_commande|floatformat:"0g" }} unités</h2>
+      <p>Frais : {{ total_frais|floatformat:"0g" }} unités. Épicerie et bazar : {{ total_epicerie|floatformat:"0g" }} unités.</p>
+    </div>
+    <div class="actions">
+      <a class="bouton bouton-principal" href="{% url 'export_csv' %}?magasin={{ magasin }}&semaine={{ semaine }}">{% include "commandes/_icone.html" with nom="telecharger" %}Télécharger (Excel)</a>
+      <button class="bouton" type="button" data-imprimer>{% include "commandes/_icone.html" with nom="imprimer" %}Imprimer</button>
+    </div>
+  </header>
+
+  <div class="tableau-defilant">
+    <table class="tableau-commande">
+      <caption class="sr">Bon de commande par rayon</caption>
+      <thead>
+        <tr><th scope="col">Rayon</th><th scope="col" class="col-barre">Part de la commande</th><th scope="col" class="num">Commande</th><th scope="col" class="num">Ventes prévues</th><th scope="col" class="num">Marge de sécurité</th><th scope="col"><span class="sr">Détail</span></th></tr>
+      </thead>
+      <tbody>
+        <tr class="ligne-groupe"><th colspan="6" scope="colgroup"><i class="puce puce-frais"></i>Frais <span>commandé au plus juste : un invendu est jeté</span></th></tr>
+        {% for l in frais %}{% include "commandes/_ligne_commande.html" %}{% endfor %}
+      </tbody>
+      <tbody>
+        <tr class="ligne-groupe"><th colspan="6" scope="colgroup"><i class="puce puce-epicerie"></i>Épicerie et bazar <span>commandé avec une marge : une rupture coûte plus cher qu'un surplus</span></th></tr>
+        {% for l in epicerie %}{% include "commandes/_ligne_commande.html" %}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="legende-tableau">La marge de sécurité est la différence entre la quantité commandée et les ventes prévues : positive quand un surplus se garde, nulle ou négative pour le frais.</p>
+</section>
+{% endblock %}

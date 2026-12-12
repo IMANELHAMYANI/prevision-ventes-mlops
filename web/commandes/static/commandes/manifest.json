@@ -1,0 +1,10 @@
+{
+  "name": "Commande de la semaine",
+  "short_name": "Commande",
+  "start_url": "/commande/",
+  "display": "standalone",
+  "background_color": "#F3F5F1",
+  "theme_color": "#1E5B45",
+  "lang": "fr",
+  "icons": [{"src": "/static/commandes/icone.svg", "sizes": "any", "type": "image/svg+xml"}]
+}

@@ -102,6 +102,8 @@ class ServicePrevision:
                 "ventes_reelles": None if scenario or pd.isna(r.ventes) else round(float(r.ventes), 2),
                 "ecart_cout_mad": ecarts[i], "perissable": r.family in self.perissables,
                 "scenario_applique": bool(scenario),
+                "promo_prevue": round(float(0 if pd.isna(r.promo_moy) else r.promo_moy), 1),
+                "jours_ouverts": int(r.n_jours_ouverts), "feries": int(r.nb_feries),
             })
         return lignes
 
@@ -118,6 +120,23 @@ class ServicePrevision:
             "total_regle_actuelle": round(sum(l["regle_actuelle"] for l in lignes), 1),
             "ecart_cout_total_mad": round(sum(ecarts), 0) if ecarts else None,
         }
+
+    def historique_magasin(self, store: int, nb_semaines: int = 26) -> list[dict]:
+        """Totaux hebdomadaires du magasin, tous rayons : ventes reelles, prevision, commande, regle."""
+        try:
+            bloc = self.donnees.xs(store, level="store_nbr", drop_level=False).reset_index()
+        except KeyError:
+            raise DonneeIntrouvable(f"Aucune donnee pour magasin {store}")
+        semaines = sorted(bloc["semaine"].unique())[-nb_semaines:]
+        bloc = bloc[bloc["semaine"].isin(semaines)].copy()
+        bloc["prevision"] = self.modele.predict(bloc)
+        bloc["commande"] = self.modele.commander(bloc, bloc["prevision"].to_numpy())
+        bloc["regle"] = bloc["mm4"].fillna(0)
+        t = bloc.groupby("semaine").agg(ventes=("ventes", lambda v: v.sum(min_count=1)), prevision=("prevision", "sum"),
+                                        commande=("commande", "sum"), regle=("regle", "sum")).reset_index()
+        return [{"semaine": r.semaine, "ventes_reelles": None if pd.isna(r.ventes) else round(float(r.ventes), 1),
+                 "prevision": round(float(r.prevision), 1), "commande_conseillee": round(float(r.commande), 1),
+                 "regle_actuelle": round(float(r.regle), 1)} for r in t.itertuples(index=False)]
 
     def historique(self, store: int, family: str, nb_semaines: int = 26) -> list[dict]:
         try:

@@ -1,0 +1,53 @@
+{% extends "commandes/base.html" %}{% load humanize %}
+{% block contenu %}
+<div class="indicateurs indicateurs-compacts">
+  <article class="indicateur"><div class="indicateur-tete"><span class="pastille-icone vert">{% include "commandes/_icone.html" with nom="historique" %}</span><h2>Demandes enregistrées</h2></div><p class="indicateur-valeur">{{ totaux.tout }}</p></article>
+  <article class="indicateur"><div class="indicateur-tete"><span class="pastille-icone jaune">{% include "commandes/_icone.html" with nom="modele" %}</span><h2>Servies hors ligne</h2></div><p class="indicateur-valeur">{{ totaux.hors_ligne }}</p></article>
+  <article class="indicateur"><div class="indicateur-tete"><span class="pastille-icone rouge">{% include "commandes/_icone.html" with nom="ecart" %}</span><h2>Échecs</h2></div><p class="indicateur-valeur">{{ totaux.echecs }}</p></article>
+</div>
+
+<section class="carte">
+  <header class="carte-tete">
+    <div><h2>Journal des prévisions</h2><p>Les plus récentes en premier</p></div>
+    <nav class="onglets" aria-label="Filtrer">
+      <a href="?" {% if not filtre %}aria-current="true"{% endif %}>Tout</a>
+      <a href="?type=prevision" {% if filtre == 'prevision' %}aria-current="true"{% endif %}>Prévisions</a>
+      <a href="?type=scenario" {% if filtre == 'scenario' %}aria-current="true"{% endif %}>Avec hypothèses</a>
+      <a href="?type=magasin" {% if filtre == 'magasin' %}aria-current="true"{% endif %}>Bons de commande</a>
+    </nav>
+  </header>
+  {% if consultations %}
+  <div class="tableau-defilant">
+    <table class="tableau-journal">
+      <thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Magasin</th><th scope="col">Rayon</th><th scope="col">Semaine du</th><th scope="col" class="num">Prévision</th><th scope="col" class="num">Commande</th><th scope="col">Statut</th></tr></thead>
+      <tbody>
+        {% for c in consultations %}
+        <tr>
+          <td>{{ c.date|date:"j M Y, H:i" }}</td>
+          <td>{{ c.get_type_display }}{% if c.hypotheses %}<span class="hypotheses-detail">{% for k, v in c.hypotheses.items %}{% if k == "promo_moy" %}promo {{ v }}{% elif k == "n_jours_ouverts" %}{{ v }} j. ouverts{% else %}{{ v }} férié(s){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}</td>
+          <td>{{ c.magasin|default:"–" }}</td>
+          <td>{% if c.lien %}<a href="{{ c.lien }}">{{ c.nom_rayon|default:"tous rayons" }}</a>{% else %}{{ c.nom_rayon|default:"–" }}{% endif %}</td>
+          <td>{{ c.semaine|date:"j M Y"|default:"–" }}</td>
+          <td class="num">{{ c.prevision|floatformat:"0g"|default:"–" }}</td>
+          <td class="num">{{ c.commande|floatformat:"0g"|default:"–" }}</td>
+          <td>{% if not c.reussie %}<span class="statut statut-echec" title="{{ c.message }}">Échec</span>{% elif c.hors_ligne %}<span class="statut statut-copie">Copie hors ligne</span>{% else %}<span class="statut statut-ok">Réussie</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if consultations.has_other_pages %}
+  <nav class="pagination" aria-label="Pages">
+    {% if consultations.has_previous %}<a class="bouton" href="?type={{ filtre }}&page={{ consultations.previous_page_number }}">Plus récentes</a>{% endif %}
+    <span>Page {{ consultations.number }} sur {{ consultations.paginator.num_pages }}</span>
+    {% if consultations.has_next %}<a class="bouton" href="?type={{ filtre }}&page={{ consultations.next_page_number }}">Plus anciennes</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}
+  <div class="vide-carte">
+    <p>Aucune prévision enregistrée pour l'instant.</p>
+    <a class="bouton bouton-principal" href="{% url 'prevision' %}">{% include "commandes/_icone.html" with nom="prevision" %}Lancer une prévision</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
