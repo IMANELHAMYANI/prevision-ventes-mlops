@@ -196,7 +196,10 @@ def calibrer_facteurs(df: pd.DataFrame, prevision, taux: float, p: dict, rayons:
 
     Probleme du vendeur de journaux : quand une rupture coute plus cher qu'un invendu (non perissables),
     k > 1 ; quand l'invendu est jete (perissables), k peut etre < 1."""
-    grille = np.round(np.arange(0.80, 1.61, 0.02), 2) if grille is None else grille
+    pol = p.get("politique", {})
+    if grille is None:
+        # plafond metier : place en rayon et tresorerie limitent le surstock acceptable
+        grille = np.round(np.arange(pol.get("facteur_min", 0.80), pol.get("facteur_max", 1.60) + 1e-9, 0.02), 2)
     d = df[["family", "semaine", "ventes"]].copy()
     d["family"] = d["family"].astype(str)
     d["prevision"] = np.clip(np.asarray(prevision, dtype=float), 0, None)

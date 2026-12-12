@@ -48,3 +48,5 @@ registre:
 
 politique:
   calibrer: true             # coefficients de commande par rayon, calibres sur la validation
+  facteur_min: 0.80          # on ne commande jamais moins de 80 % de la prevision
+  facteur_max: 1.30          # plafond metier : place en rayon et tresorerie limitent le surstock
