@@ -1,0 +1,16 @@
+{
+  "aujourdhui": "2017-07-10",
+  "semaine_nouvelle": "2017-07-03",
+  "donnees": {
+    "lignes": 1382,
+    "lignes_semaine_precedente": 1728,
+    "magasins": 54,
+    "ventes_manquantes": 0,
+    "ventes_negatives": 0,
+    "valide": false,
+    "problemes": [
+      "1382 lignes contre 1728 la semaine precedente (plus de 10 % de pertes)"
+    ]
+  },
+  "statut": "donnees_invalides"
+}

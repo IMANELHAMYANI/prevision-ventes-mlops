@@ -129,11 +129,11 @@ def valider_donnees(ctx: Contexte) -> dict:
     if len(s) == 0:
         problemes.append("aucune ligne pour la nouvelle semaine")
     elif len(avant) and len(s) < 0.9 * len(avant):
-        problemes.append(f"{len(s)} lignes contre {len(avant)} la semaine precedente (plus de 10 % de pertes)")
+        problemes.append(f"{len(s)} lignes contre {len(avant)} la semaine précédente (plus de 10 % de pertes)")
     if controles["ventes_manquantes"]:
         problemes.append(f"{controles['ventes_manquantes']} ventes manquantes")
     if controles["ventes_negatives"]:
-        problemes.append(f"{controles['ventes_negatives']} ventes negatives")
+        problemes.append(f"{controles['ventes_negatives']} ventes négatives")
     controles.update({"valide": not problemes, "problemes": problemes})
     ctx.rapport["donnees"] = controles
     if problemes:
@@ -196,7 +196,7 @@ def comparer(ctx: Contexte, version_champion, modele_champion) -> dict:
     fin_ch = fin_donnees(ctx, version_champion)
     if challenger is None or challenger.version == version_champion.version or fin_donnees(ctx, challenger) <= fin_ch:
         decision = {"semaine_controle": str(ctx.nouvelle.date()), "comparaison": False, "promouvoir": False,
-                    "raisons_refus": ["aucun challenger plus recent que le champion en observation"]}
+                    "raisons_refus": ["aucun challenger plus récent que le champion en observation"]}
         ctx.rapport["controle"] = decision
         log.info("Pas de challenger en observation : le premier sera appris a la fin de ce cycle.")
         return decision

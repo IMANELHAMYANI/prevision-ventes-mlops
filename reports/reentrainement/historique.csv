@@ -3,3 +3,5 @@ aujourdhui,semaine_nouvelle,statut,champion_avant,champion_apres,challenger_comp
 2017-06-12,2017-06-05,promu,3,4,4,5,1199143.0,1150854.0,0.0786,0.0756,3.191,True,
 2017-06-19,2017-06-12,refuse,4,4,5,6,1111514.0,1137842.0,0.0636,0.0643,3.0214,True,"coût 1,137,842 MAD, pas inférieur à celui du champion (1,111,514 MAD)"
 2017-06-26,2017-06-19,promu,4,6,6,7,967764.0,954342.0,0.056,0.0532,0.0327,False,
+2017-07-03,2017-06-26,promu,6,7,7,8,1064702.0,1027012.0,0.0575,0.0554,0.0322,False,
+2017-07-10,2017-07-03,donnees_invalides,,,,,,,,,,,1382 lignes contre 1728 la semaine precedente (plus de 10 % de pertes)

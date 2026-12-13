@@ -1,0 +1,395 @@
+[
+  {
+    "id": "tab_reent",
+    "type": "tab",
+    "label": "Réentraînement hebdomadaire",
+    "disabled": false,
+    "info": "Suivi du flux Prefect reentrainement-hebdomadaire.\nPage : http://127.0.0.1:1880/reentrainement"
+  },
+  {
+    "id": "cmt1",
+    "type": "comment",
+    "z": "tab_reent",
+    "x": 230,
+    "y": 40,
+    "name": "1. Notifications envoyées par le flux Prefect (NODE_RED_URL)",
+    "info": "",
+    "wires": []
+  },
+  {
+    "id": "in_evt",
+    "type": "http in",
+    "z": "tab_reent",
+    "x": 190,
+    "y": 100,
+    "name": "POST /reentrainement/evenement",
+    "url": "/reentrainement/evenement",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "wires": [
+      [
+        "fn_evt"
+      ]
+    ]
+  },
+  {
+    "id": "fn_evt",
+    "type": "function",
+    "z": "tab_reent",
+    "x": 450,
+    "y": 100,
+    "name": "mémoriser l'événement",
+    "func": "// Notification envoyee par le flux Prefect a la fin de chaque cycle (src/reentrainement.py > notifier)\nconst e = msg.payload || {};\nconst liste = flow.get('evenements') || [];\nliste.unshift({ ...e, recu: new Date().toISOString() });\nflow.set('evenements', liste.slice(0, 20));\nnode.status({ fill: e.type === 'alerte' ? 'red' : 'green', shape: 'dot', text: `${e.aujourdhui} : ${e.statut}` });\n\nconst reponse = { req: msg.req, res: msg.res, statusCode: 200, payload: { recu: true } };\nif (e.type === 'alerte') {\n    node.warn(`ALERTE - cycle du ${e.aujourdhui} : ${e.statut}. ${e.raisons || ''}`);\n    return [reponse, { payload: e }];\n}\nreturn [reponse, null];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "rep_evt"
+      ],
+      [
+        "dbg_alerte"
+      ]
+    ]
+  },
+  {
+    "id": "rep_evt",
+    "type": "http response",
+    "z": "tab_reent",
+    "x": 690,
+    "y": 80,
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "wires": []
+  },
+  {
+    "id": "dbg_alerte",
+    "type": "debug",
+    "z": "tab_reent",
+    "x": 700,
+    "y": 130,
+    "name": "ALERTE",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "payload.statut",
+    "statusType": "msg",
+    "wires": []
+  },
+  {
+    "id": "cmt2",
+    "type": "comment",
+    "z": "tab_reent",
+    "x": 200,
+    "y": 200,
+    "name": "2. Page de suivi",
+    "info": "",
+    "wires": []
+  },
+  {
+    "id": "in_page",
+    "type": "http in",
+    "z": "tab_reent",
+    "x": 170,
+    "y": 260,
+    "name": "GET /reentrainement",
+    "url": "/reentrainement",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "wires": [
+      [
+        "lire_csv"
+      ]
+    ]
+  },
+  {
+    "id": "lire_csv",
+    "type": "file in",
+    "z": "tab_reent",
+    "x": 400,
+    "y": 260,
+    "name": "historique.csv",
+    "filename": "C:/Users/hp/projets/prevision-ventes/reports/reentrainement/historique.csv",
+    "filenameType": "str",
+    "format": "utf8",
+    "chunk": false,
+    "sendError": false,
+    "encoding": "utf8",
+    "allProps": false,
+    "wires": [
+      [
+        "csv"
+      ]
+    ]
+  },
+  {
+    "id": "csv",
+    "type": "csv",
+    "z": "tab_reent",
+    "x": 570,
+    "y": 260,
+    "name": "",
+    "sep": ",",
+    "hdrin": true,
+    "hdrout": "none",
+    "multi": "mult",
+    "ret": "\\r\\n",
+    "temp": "",
+    "skip": "0",
+    "strings": true,
+    "include_empty_strings": "",
+    "include_null_values": "",
+    "wires": [
+      [
+        "fn_page"
+      ]
+    ]
+  },
+  {
+    "id": "catch_csv",
+    "type": "catch",
+    "z": "tab_reent",
+    "x": 410,
+    "y": 310,
+    "name": "pas encore de cycle",
+    "scope": [
+      "lire_csv"
+    ],
+    "uncaught": false,
+    "wires": [
+      [
+        "fn_page"
+      ]
+    ]
+  },
+  {
+    "id": "fn_page",
+    "type": "function",
+    "z": "tab_reent",
+    "x": 760,
+    "y": 260,
+    "name": "préparer la page",
+    "func": "// Prepare la page de suivi a partir de reports/reentrainement/historique.csv\nconst lignes = Array.isArray(msg.payload) ? msg.payload : [];\nconst vide = v => v === undefined || v === null || v === '';\nconst mad = v => vide(v) ? '–' : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' MAD';\nconst pct = v => vide(v) ? '–' : (100 * Number(v)).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %';\nconst statuts = {\n    promu: ['Promu', 'promu'], refuse: ['Refusé', 'refuse'],\n    sans_comparaison: ['Premier challenger', 'neutre'], donnees_invalides: ['Données invalides', 'alerte'],\n};\nconst jour = d => vide(d) ? '–' : new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });\n\nmsg.lignes = lignes.slice().reverse().map(l => {\n    const [libelle, classe] = statuts[l.statut] || [l.statut, 'neutre'];\n    const ecart = vide(l.cout_champion_mad) || vide(l.cout_challenger_mad) ? null : l.cout_champion_mad - l.cout_challenger_mad;\n    const derive = String(l.alerte_derive).toLowerCase() === 'true';\n    return {\n        lundi: jour(l.aujourdhui), semaine: jour(l.semaine_nouvelle), libelle, classe,\n        champion: vide(l.champion_avant) ? '–' : (l.champion_avant === l.champion_apres ? `v${l.champion_avant}` : `v${l.champion_avant} → v${l.champion_apres}`),\n        challenger: vide(l.challenger_compare) ? '–' : `v${l.challenger_compare}`,\n        cout_champion: mad(l.cout_champion_mad), cout_challenger: mad(l.cout_challenger_mad),\n        ecart: ecart === null ? '' : (ecart > 0 ? `${mad(ecart)} économisés` : `${mad(-ecart)} de plus`),\n        wape: vide(l.wape_challenger) ? pct(l.wape_champion) : `${pct(l.wape_champion)} / ${pct(l.wape_challenger)}`,\n        psi: vide(l.psi_max) ? '–' : Number(l.psi_max).toLocaleString('fr-FR', { maximumFractionDigits: 3 }),\n        classe_ecart: ecart !== null && ecart > 0 ? 'gain' : 'perte',\n        derive, raisons: l.raisons || '',\n    };\n});\nmsg.nb = { cycles: lignes.length, promus: lignes.filter(l => l.statut === 'promu').length,\n           refuses: lignes.filter(l => l.statut === 'refuse').length,\n           alertes: lignes.filter(l => l.statut === 'donnees_invalides' || String(l.alerte_derive).toLowerCase() === 'true').length };\n// champion : dernier cycle qui a charge le registre (un cycle aux donnees invalides n'y touche pas)\nconst avecChampion = lignes.filter(l => !vide(l.champion_apres));\nmsg.champion = avecChampion.length ? `v${avecChampion[avecChampion.length - 1].champion_apres}` : '–';\n// une semaine invalide n'avance pas l'horloge : elle sera rejouee une fois les donnees corrigees\nconst derniere = lignes[lignes.length - 1];\nconst decalage = derniere && derniere.statut === 'donnees_invalides' ? 0 : 7;\nmsg.prochain = derniere ? jour(new Date(new Date(derniere.aujourdhui + 'T12:00:00Z').getTime() + decalage * 864e5).toISOString().slice(0, 10)) : '–';\n\nconst evt = (flow.get('evenements') || [])[0];\nmsg.alerte = evt && evt.type === 'alerte' ? { lundi: jour(evt.aujourdhui), statut: (statuts[evt.statut] || [evt.statut])[0], raisons: evt.raisons || 'dérive détectée sur une variable surveillée' } : null;\nmsg.lancement = flow.get('lancement') || null;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "tpl_page"
+      ]
+    ]
+  },
+  {
+    "id": "tpl_page",
+    "type": "template",
+    "z": "tab_reent",
+    "x": 950,
+    "y": 260,
+    "name": "page HTML",
+    "field": "payload",
+    "fieldType": "msg",
+    "format": "html",
+    "syntax": "mustache",
+    "template": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"refresh\" content=\"15\">\n<title>Réentraînement hebdomadaire</title>\n<style>\n  :root { --fond:#F4F7F5; --encre:#142420; --doux:#5B6B66; --trait:#E5ECE8; --vert:#14513A; --vertm:#1F8A5B; --vertp:#E7F4EC;\n          --rouge:#C2412D; --rougep:#FCE9E5; --jaunep:#FEF5D8; }\n  * { box-sizing:border-box; }\n  body { margin:0; font-family:\"Plus Jakarta Sans\",\"Segoe UI\",system-ui,sans-serif; background:var(--fond); color:var(--encre); }\n  main { max-width:1180px; margin:0 auto; padding:32px 24px 48px; }\n  h1 { font-size:28px; letter-spacing:-.6px; margin:0 0 4px; }\n  .sous { color:var(--doux); margin:0 0 24px; }\n  .bandeau { background:var(--rougep); color:var(--rouge); border-radius:14px; padding:14px 18px; margin-bottom:18px; font-weight:600; }\n  .info { background:var(--vertp); color:var(--vert); border-radius:14px; padding:12px 18px; margin-bottom:18px; }\n  .erreur { background:var(--jaunep); color:#5E4700; border-radius:14px; padding:12px 18px; margin-bottom:18px; }\n  .haut { display:grid; grid-template-columns:repeat(4,1fr) auto; gap:14px; margin-bottom:18px; align-items:stretch; }\n  .carte { background:#fff; border:1px solid var(--trait); border-radius:18px; padding:16px 18px; box-shadow:0 8px 24px rgba(20,36,32,.05); }\n  .carte b { display:block; font-size:26px; letter-spacing:-.6px; }\n  .carte span { color:var(--doux); font-size:13px; font-weight:600; }\n  .actions { display:flex; flex-direction:column; gap:8px; justify-content:center; }\n  button { font:inherit; font-weight:700; border:0; border-radius:12px; padding:12px 18px; cursor:pointer; }\n  .lancer { background:var(--vertm); color:#fff; }\n  .incident { background:#fff; color:var(--rouge); border:1px solid #F1C6BE; }\n  button:focus-visible { outline:3px solid #9AD3B5; outline-offset:2px; }\n  table { width:100%; border-collapse:collapse; background:#fff; border-radius:18px; overflow:hidden; border:1px solid var(--trait); }\n  th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--trait); font-size:14px; vertical-align:top; }\n  th { color:var(--doux); font-size:12.5px; font-weight:700; background:#FAFCFB; }\n  td.n { font-variant-numeric:tabular-nums; white-space:nowrap; }\n  .pastille { display:inline-block; border-radius:99px; padding:3px 10px; font-size:12.5px; font-weight:700; }\n  .promu { background:var(--vertp); color:var(--vert); } .refuse { background:#EEF1EF; color:var(--doux); }\n  .neutre { background:#E8EFF9; color:#3366A8; } .alerte { background:var(--rougep); color:var(--rouge); }\n  .petit { color:var(--doux); font-size:12.5px; } .gain { color:var(--vertm); font-weight:700; font-size:12.5px; } .perte { color:var(--rouge); font-weight:700; font-size:12.5px; }\n  .vide { padding:28px; text-align:center; color:var(--doux); }\n  @media (max-width:860px) { .haut { grid-template-columns:1fr 1fr; } }\n</style>\n</head>\n<body><main>\n  <h1>Réentraînement hebdomadaire</h1>\n  <p class=\"sous\">Chaque lundi à 6 h, Prefect compare le challenger en observation au champion sur la semaine écoulée. Cette page se met à jour toute seule.</p>\n\n  {{#alerte}}<div class=\"bandeau\">Alerte : cycle du {{lundi}}, {{statut}}. {{raisons}}</div>{{/alerte}}\n  {{#lancement.nom}}<div class=\"info\">Cycle {{lancement.nom}} lancé à {{lancement.heure}}{{#lancement.incident}}, avec un incident simulé{{/lancement.incident}}. Comptez une à trois minutes, puis la ligne apparaîtra ci-dessous.</div>{{/lancement.nom}}\n  {{#lancement.erreur}}<div class=\"erreur\">{{lancement.erreur}}</div>{{/lancement.erreur}}\n\n  <div class=\"haut\">\n    <div class=\"carte\"><span>Champion en service</span><b>{{champion}}</b></div>\n    <div class=\"carte\"><span>Cycles joués</span><b>{{nb.cycles}}</b></div>\n    <div class=\"carte\"><span>Promotions / refus</span><b>{{nb.promus}} / {{nb.refuses}}</b></div>\n    <div class=\"carte\"><span>Prochain lundi rejoué</span><b style=\"font-size:19px\">{{prochain}}</b></div>\n    <div class=\"actions\">\n      <form method=\"post\" action=\"/reentrainement/lancer\"><button class=\"lancer\" type=\"submit\">Lancer un cycle</button></form>\n      <form method=\"post\" action=\"/reentrainement/lancer\"><input type=\"hidden\" name=\"incident\" value=\"1\"><button class=\"incident\" type=\"submit\">Simuler un incident</button></form>\n    </div>\n  </div>\n\n  <table>\n    <thead><tr><th>Lundi</th><th>Décision</th><th>Champion</th><th>Challenger</th><th>Coût champion</th><th>Coût challenger</th><th>Erreur (WAPE)</th><th>PSI max</th></tr></thead>\n    <tbody>\n    {{#lignes}}\n      <tr>\n        <td>{{lundi}}<div class=\"petit\">semaine du {{semaine}}</div></td>\n        <td><span class=\"pastille {{classe}}\">{{libelle}}</span>{{#raisons}}<div class=\"petit\">{{raisons}}</div>{{/raisons}}</td>\n        <td class=\"n\">{{champion}}</td>\n        <td class=\"n\">{{challenger}}</td>\n        <td class=\"n\">{{cout_champion}}</td>\n        <td class=\"n\">{{cout_challenger}}{{#ecart}}<div class=\"{{classe_ecart}}\">{{ecart}}</div>{{/ecart}}</td>\n        <td class=\"n\">{{wape}}</td>\n        <td class=\"n\">{{psi}}{{#derive}} <span class=\"pastille alerte\">dérive</span>{{/derive}}</td>\n      </tr>\n    {{/lignes}}\n    {{^lignes}}<tr><td colspan=\"8\" class=\"vide\">Aucun cycle pour l'instant : cliquez sur « Lancer un cycle ».</td></tr>{{/lignes}}\n    </tbody>\n  </table>\n</main></body>\n</html>",
+    "output": "str",
+    "wires": [
+      [
+        "rep_page"
+      ]
+    ]
+  },
+  {
+    "id": "rep_page",
+    "type": "http response",
+    "z": "tab_reent",
+    "x": 1120,
+    "y": 260,
+    "name": "",
+    "statusCode": "",
+    "headers": {
+      "Content-Type": "text/html; charset=utf-8"
+    },
+    "wires": []
+  },
+  {
+    "id": "cmt3",
+    "type": "comment",
+    "z": "tab_reent",
+    "x": 240,
+    "y": 380,
+    "name": "3. Boutons : lancer un cycle via le déploiement Prefect",
+    "info": "",
+    "wires": []
+  },
+  {
+    "id": "in_lancer",
+    "type": "http in",
+    "z": "tab_reent",
+    "x": 180,
+    "y": 440,
+    "name": "POST /reentrainement/lancer",
+    "url": "/reentrainement/lancer",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "wires": [
+      [
+        "fn_prep"
+      ]
+    ]
+  },
+  {
+    "id": "fn_prep",
+    "type": "function",
+    "z": "tab_reent",
+    "x": 420,
+    "y": 440,
+    "name": "trouver le déploiement",
+    "func": "// Bouton de la page : retrouve le deploiement Prefect servi par « python -m flows.reentrainement --planifier »\nmsg.incident = !!(msg.payload && msg.payload.incident === '1');\nmsg.url = 'http://127.0.0.1:4200/api/deployments/name/reentrainement-hebdomadaire/chaque-lundi-6h';\ndelete msg.payload;\ndelete msg.headers;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "req_dep"
+      ]
+    ]
+  },
+  {
+    "id": "req_dep",
+    "type": "http request",
+    "z": "tab_reent",
+    "x": 640,
+    "y": 440,
+    "name": "Prefect : déploiement",
+    "method": "GET",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "wires": [
+      [
+        "fn_creer"
+      ]
+    ]
+  },
+  {
+    "id": "fn_creer",
+    "type": "function",
+    "z": "tab_reent",
+    "x": 850,
+    "y": 440,
+    "name": "créer l'exécution",
+    "func": "// Demande a Prefect une execution du flux (un lundi), avec ou sans incident simule\nif (msg.statusCode !== 200 || !msg.payload || !msg.payload.id) {\n    flow.set('lancement', { erreur: \"Prefect ne trouve pas le flux planifié. Lancez « python -m flows.reentrainement --planifier » (et prefect server start).\" });\n    return [null, msg];\n}\nmsg.url = `http://127.0.0.1:4200/api/deployments/${msg.payload.id}/create_flow_run`;\nmsg.headers = { 'Content-Type': 'application/json' };\nmsg.payload = { parameters: { semaines: 1, incident: msg.incident } };\nreturn [msg, null];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "req_run"
+      ],
+      [
+        "fn_redir"
+      ]
+    ]
+  },
+  {
+    "id": "req_run",
+    "type": "http request",
+    "z": "tab_reent",
+    "x": 1060,
+    "y": 420,
+    "name": "Prefect : lancer",
+    "method": "POST",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "wires": [
+      [
+        "fn_noter"
+      ]
+    ]
+  },
+  {
+    "id": "fn_noter",
+    "type": "function",
+    "z": "tab_reent",
+    "x": 1060,
+    "y": 480,
+    "name": "noter le lancement",
+    "func": "// Retient le lancement pour l'afficher sur la page\nconst ok = msg.statusCode === 200 || msg.statusCode === 201;\nflow.set('lancement', ok\n    ? { nom: msg.payload.name, incident: msg.incident, heure: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) }\n    : { erreur: `Prefect a refusé le lancement (code ${msg.statusCode}).` });\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "fn_redir"
+      ]
+    ]
+  },
+  {
+    "id": "fn_redir",
+    "type": "function",
+    "z": "tab_reent",
+    "x": 1270,
+    "y": 480,
+    "name": "revenir à la page",
+    "func": "// Retour a la page de suivi\nreturn { req: msg.req, res: msg.res, statusCode: 303, headers: { Location: '/reentrainement' }, payload: '' };",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "rep_lancer"
+      ]
+    ]
+  },
+  {
+    "id": "rep_lancer",
+    "type": "http response",
+    "z": "tab_reent",
+    "x": 1450,
+    "y": 480,
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "wires": []
+  }
+]
