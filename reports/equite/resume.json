@@ -1,0 +1,30 @@
+{
+  "wape_global": 0.0773,
+  "groupes_signales": [
+    {
+      "dimension": "taille_magasin",
+      "groupe": "Petits magasins",
+      "motif": "erreur 10.1 % (ensemble 7.7 %)"
+    },
+    {
+      "dimension": "type_magasin",
+      "groupe": "Type C",
+      "motif": "erreur 10.4 % (ensemble 7.7 %)"
+    }
+  ],
+  "ecarts_entre_groupes": {
+    "taille_magasin": {
+      "ecart_wape_max": 0.0331,
+      "ecart_rupture_max": 0.0126
+    },
+    "type_magasin": {
+      "ecart_wape_max": 0.0364,
+      "ecart_rupture_max": 0.0165
+    },
+    "categorie_rayon": {
+      "ecart_wape_max": 0.03,
+      "ecart_rupture_max": 0.0335
+    }
+  },
+  "modele_meilleur_que_la_regle_partout": true
+}

@@ -1,0 +1,100 @@
+{
+  "promotion": {
+    "titre": "Magasin 49, fruits et légumes, semaine du 03/07/2017",
+    "point_de_depart": 71426.1,
+    "contributions": [
+      {
+        "variable": "promo_moy",
+        "libelle": "Articles en promotion (47)",
+        "unites": 16484.4
+      },
+      {
+        "variable": "mm26_rel",
+        "libelle": "Moyenne des 26 dernières semaines (par rapport au niveau habituel)",
+        "unites": -14760.6
+      },
+      {
+        "variable": "promo_ecart",
+        "libelle": "Promotion inhabituelle (9,61)",
+        "unites": 13170.6
+      },
+      {
+        "variable": "prev_regle_corrigee",
+        "libelle": "Niveau habituel corrigé des fermetures (61 190)",
+        "unites": -8999.5
+      },
+      {
+        "variable": "semaine_annee",
+        "libelle": "Semaine de l'année (27)",
+        "unites": 4496.0
+      },
+      {
+        "variable": "mm4",
+        "libelle": "Moyenne des 4 dernières semaines (61 190)",
+        "unites": -2888.4
+      },
+      {
+        "variable": "mm8",
+        "libelle": "Moyenne des 8 dernières semaines (60 691)",
+        "unites": -2626.2
+      },
+      {
+        "variable": "lag1",
+        "libelle": "Ventes de la semaine passée (61 070)",
+        "unites": -2456.7
+      }
+    ],
+    "autres": -13531.9,
+    "prevision": 60314.0,
+    "ventes_reelles": 60949.5
+  },
+  "fermeture": {
+    "titre": "Magasin 1, automobile, semaine du 13/03/2017",
+    "point_de_depart": 25.7,
+    "contributions": [
+      {
+        "variable": "lag1_rel",
+        "libelle": "Ventes de la semaine passée (par rapport au niveau habituel)",
+        "unites": -1.2
+      },
+      {
+        "variable": "lag52_rel",
+        "libelle": "Ventes il y a un an (par rapport au niveau habituel)",
+        "unites": 1.1
+      },
+      {
+        "variable": "semaine_annee",
+        "libelle": "Semaine de l'année (11)",
+        "unites": -0.8
+      },
+      {
+        "variable": "std8_rel",
+        "libelle": "Irrégularité des ventes (par rapport au niveau habituel)",
+        "unites": -0.5
+      },
+      {
+        "variable": "store_nbr",
+        "libelle": "Magasin (1)",
+        "unites": 0.3
+      },
+      {
+        "variable": "mm13_rel",
+        "libelle": "Moyenne des 13 dernières semaines (par rapport au niveau habituel)",
+        "unites": 0.3
+      },
+      {
+        "variable": "nb_feries",
+        "libelle": "Jours fériés (0)",
+        "unites": -0.3
+      },
+      {
+        "variable": "rayon_national_dynamique",
+        "libelle": "Dynamique nationale du rayon (1,01)",
+        "unites": -0.2
+      }
+    ],
+    "autres": -0.7,
+    "prevision": 23.7,
+    "ventes_reelles": 27.0
+  }
+}

@@ -1,0 +1,56 @@
+variable,unites_moyennes,libelle,groupe,part
+promo_moy,844.476,Articles en promotion,Promotions,21.602
+mm26_rel,513.73,Moyenne des 26 dernières semaines (par rapport au niveau habituel),Historique des ventes,13.142
+promo_ecart,384.251,Promotion inhabituelle,Promotions,9.829
+prev_regle_corrigee,375.674,Niveau habituel corrigé des fermetures,Historique des ventes,9.61
+lag1_rel,112.452,Ventes de la semaine passée (par rapport au niveau habituel),Historique des ventes,2.877
+lag1,105.154,Ventes de la semaine passée,Historique des ventes,2.69
+mm4,96.055,Moyenne des 4 dernières semaines,Historique des ventes,2.457
+mm8_rel,92.845,Moyenne des 8 dernières semaines (par rapport au niveau habituel),Historique des ventes,2.375
+rayon_national_dynamique,80.772,Dynamique nationale du rayon,Tendance du magasin et du rayon,2.066
+mm8,77.947,Moyenne des 8 dernières semaines,Historique des ventes,1.994
+std8_rel,73.106,Irrégularité des ventes (par rapport au niveau habituel),Historique des ventes,1.87
+taux_lag1_rel,72.981,Ventes par jour ouvert (semaine passée) (par rapport au niveau habituel),Historique des ventes,1.867
+lag52_rel,72.515,Ventes il y a un an (par rapport au niveau habituel),Historique des ventes,1.855
+promo_suivante,71.509,Promotion de la semaine suivante,Promotions,1.829
+semaine_annee,61.845,Semaine de l'année,Calendrier et fêtes,1.582
+taux_mm13,60.426,Ventes par jour ouvert (13 semaines),Historique des ventes,1.546
+family,60.295,Rayon,Magasin et rayon,1.542
+mm26,47.673,Moyenne des 26 dernières semaines,Historique des ventes,1.219
+magasin_lag1,45.494,Ventes du magasin la semaine passée,Historique des ventes,1.164
+lag4_rel,44.779,Ventes il y a 4 semaines (par rapport au niveau habituel),Historique des ventes,1.145
+std8,42.37,Irrégularité des ventes,Historique des ventes,1.084
+promo_lag1,42.171,Promotions de la semaine passée,Promotions,1.079
+mm13_rel,39.34,Moyenne des 13 dernières semaines (par rapport au niveau habituel),Historique des ventes,1.006
+store_nbr,37.862,Magasin,Magasin et rayon,0.969
+lag3,36.608,Ventes il y a 3 semaines,Historique des ventes,0.936
+promo_mm4,36.325,Promotions des 4 dernières semaines,Promotions,0.929
+tendance_4_13,35.703,Tendance récente,Historique des ventes,0.913
+taux_lag1,28.837,Ventes par jour ouvert (semaine passée),Historique des ventes,0.738
+part_jours_promo,28.538,Jours avec promotion,Promotions,0.73
+nb_feries,25.384,Jours fériés,Calendrier et fêtes,0.649
+lag3_rel,21.649,Ventes il y a 3 semaines (par rapport au niveau habituel),Historique des ventes,0.554
+pluie_ecart_lag1,21.392,Pluie inhabituelle,Météo,0.547
+nb_jours_paie,19.967,Jours de paie,Calendrier et fêtes,0.511
+nb_evenements,19.811,Événements,Calendrier et fêtes,0.507
+lag2_rel,18.103,Ventes il y a 2 semaines (par rapport au niveau habituel),Historique des ventes,0.463
+mm13,17.515,Moyenne des 13 dernières semaines,Historique des ventes,0.448
+taux_mm4,17.339,Ventes par jour ouvert (4 semaines),Historique des ventes,0.444
+magasin_dynamique,16.111,Dynamique du magasin,Tendance du magasin et du rayon,0.412
+lag4,14.682,Ventes il y a 4 semaines,Historique des ventes,0.376
+pluie_mm_lag1,13.802,Pluie,Météo,0.353
+taux_mm13_rel,13.612,Ventes par jour ouvert (13 semaines) (par rapport au niveau habituel),Historique des ventes,0.348
+mois,12.804,Mois,Calendrier et fêtes,0.328
+lag52,11.258,Ventes il y a un an,Historique des ventes,0.288
+temp_moy_lag1,10.184,Température,Météo,0.261
+mm4_rel,9.827,Moyenne des 4 dernières semaines (par rapport au niveau habituel),Historique des ventes,0.251
+lag2,7.922,Ventes il y a 2 semaines,Historique des ventes,0.203
+semaine_fetes,3.762,Semaine de fêtes,Calendrier et fêtes,0.096
+seisme,3.17,Semaines du séisme,Tendance du magasin et du rayon,0.081
+city,3.055,Ville,Magasin et rayon,0.078
+cluster,2.608,Groupe de magasins,Magasin et rayon,0.067
+part_zero_8,1.097,Semaines sans vente,Historique des ventes,0.028
+nb_commerces_alim,1.082,Commerces alimentaires alentour,Commerces alentour (OSM),0.028
+nb_supermarches,0.721,Supermarchés alentour,Commerces alentour (OSM),0.018
+type,0.387,Type de magasin,Magasin et rayon,0.01
+n_jours_ouverts,0.23,Jours d'ouverture,Fermetures et jours ouverts,0.006

@@ -66,3 +66,7 @@ derive:                      # surveillance (src/derive.py)
   facteur_wape_alerte: 1.5   # alerte si l'erreur de la semaine depasse 1,5 fois la reference
   variables: [ventes, lag1, mm4, promo_moy, tendance_4_13]   # declenchent l'alerte (une valeur par magasin-rayon)
   variables_contexte: [n_jours_ouverts, magasin_dynamique, rayon_national_dynamique, temp_moy_lag1, pluie_mm_lag1]
+
+equite:                      # src/equite.py
+  facteur_wape_max: 1.25     # un groupe est signale si son erreur depasse de 25 % l'erreur globale
+  biais_max: 0.05            # ou s'il est sur- ou sous-prevu de plus de 5 %

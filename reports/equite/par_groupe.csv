@@ -1,0 +1,11 @@
+dimension,groupe,wape,biais,taux_rupture,taux_invendus,wape_regle,lignes,part_des_ventes,signale,motif
+taille_magasin,Petits magasins,0.1011,-0.0182,0.0334,0.1246,0.1211,13081,0.1631,True,erreur 10.1 % (ensemble 7.7 %)
+taille_magasin,Magasins moyens,0.0816,-0.006,0.0212,0.1169,0.0897,13363,0.2855,False,
+taille_magasin,Grands magasins,0.068,-0.0104,0.0208,0.1057,0.0815,13113,0.5514,False,
+type_magasin,Type A,0.0694,-0.0163,0.0227,0.1005,0.0798,6415,0.3305,False,
+type_magasin,Type B,0.0907,-0.0164,0.0261,0.1171,0.1149,5888,0.1418,False,
+type_magasin,Type C,0.1036,-0.0195,0.0325,0.1288,0.1214,10804,0.1484,True,erreur 10.4 % (ensemble 7.7 %)
+type_magasin,Type D,0.0672,0.0022,0.0188,0.1128,0.0756,13575,0.3158,False,
+type_magasin,Type E,0.0774,-0.0082,0.016,0.1167,0.0905,2875,0.0634,False,
+categorie_rayon,Frais,0.0572,-0.0069,0.0454,0.0165,0.0648,11124,0.3312,False,
+categorie_rayon,Épicerie et bazar,0.0872,-0.0122,0.0119,0.1592,0.103,28433,0.6688,False,

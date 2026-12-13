@@ -52,3 +52,10 @@ def test_resume_d_un_cycle_refuse():
     l = resume(rapport)
     assert (l["champion_avant"], l["champion_apres"], l["challenger_compare"], l["nouveau_challenger"]) == ("3", "3", "4", "5")
     assert l["raisons"] == "cout plus eleve"
+
+
+def test_mesures_d_equite():
+    from src.equite import biais, taux_invendus, taux_rupture, wape
+    y, p = [100, 100], [90, 120]
+    assert wape(y, p) == 0.15 and abs(biais(y, p) - 0.05) < 1e-12
+    assert taux_rupture(y, p) == 0.05 and taux_invendus(y, p) == 0.10

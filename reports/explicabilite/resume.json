@@ -1,0 +1,38 @@
+{
+  "lignes_expliquees": 5000,
+  "ecart_max_unites": 0.0,
+  "groupes": [
+    {
+      "groupe": "Historique des ventes",
+      "part": 53.89
+    },
+    {
+      "groupe": "Promotions",
+      "part": 36.0
+    },
+    {
+      "groupe": "Calendrier et fêtes",
+      "part": 3.67
+    },
+    {
+      "groupe": "Magasin et rayon",
+      "part": 2.67
+    },
+    {
+      "groupe": "Tendance du magasin et du rayon",
+      "part": 2.56
+    },
+    {
+      "groupe": "Météo",
+      "part": 1.16
+    },
+    {
+      "groupe": "Commerces alentour (OSM)",
+      "part": 0.05
+    },
+    {
+      "groupe": "Fermetures et jours ouverts",
+      "part": 0.01
+    }
+  ]
+}

@@ -99,3 +99,27 @@ stages:
     plots:
       - reports/reference_par_rayon.csv:
           cache: false
+
+  expliquer:
+    cmd: python -m src.expliquer
+    deps:
+      - src/expliquer.py
+      - src/libelles_rapport.py
+      - models/modele.joblib
+      - data/processed/features.parquet
+    outs:
+      - reports/explicabilite:
+          cache: false
+
+  equite:
+    cmd: python -m src.equite
+    deps:
+      - src/equite.py
+      - reports/predictions_test.parquet
+      - data/processed/features.parquet
+      - data/ref/rayons.csv
+    params:
+      - equite
+    outs:
+      - reports/equite:
+          cache: false

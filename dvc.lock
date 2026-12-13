@@ -243,3 +243,58 @@ stages:
       hash: md5
       md5: 05df0138e9483a7175eb8b86634f8485
       size: 1131159
+  expliquer:
+    cmd: python -m src.expliquer
+    deps:
+    - path: data/processed/features.parquet
+      hash: md5
+      md5: f44245a456af2a7c9dd9bad0b9695e33
+      size: 29502592
+    - path: models/modele.joblib
+      hash: md5
+      md5: f379a3369b06f67957823d1ab673e132
+      size: 3582168
+    - path: src/expliquer.py
+      hash: md5
+      md5: b69a562c9020b23cc007c760a3101a86
+      size: 10369
+    - path: src/libelles_rapport.py
+      hash: md5
+      md5: 7895ac9eeabbdf5cd7ce910bce3a0f87
+      size: 3793
+    outs:
+    - path: reports/explicabilite
+      hash: md5
+      md5: 02f173900e066256f6f53d1adfa93961.dir
+      size: 218050
+      nfiles: 7
+  equite:
+    cmd: python -m src.equite
+    deps:
+    - path: data/processed/features.parquet
+      hash: md5
+      md5: f44245a456af2a7c9dd9bad0b9695e33
+      size: 29502592
+    - path: data/ref/rayons.csv
+      hash: md5
+      md5: 60bf62bcf983ee6c0a521cb0ae057b6f
+      size: 938
+    - path: reports/predictions_test.parquet
+      hash: md5
+      md5: 05df0138e9483a7175eb8b86634f8485
+      size: 1131159
+    - path: src/equite.py
+      hash: md5
+      md5: a9806913461a1d0c69d0d95cfdddc0dc
+      size: 8343
+    params:
+      params.yaml:
+        equite:
+          facteur_wape_max: 1.25
+          biais_max: 0.05
+    outs:
+    - path: reports/equite
+      hash: md5
+      md5: e462c5ffb0f2d2bb517bd31435145fa2.dir
+      size: 66367
+      nfiles: 3
