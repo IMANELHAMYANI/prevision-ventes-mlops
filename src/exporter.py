@@ -40,6 +40,15 @@ def depuis_registre(nom: str, alias: str):
     info = {"version": str(version.version), "alias": alias, "run_id": version.run_id,
             "nom_config": run.data.params.get("nom"),
             "metriques": {k: run.data.metrics[k] for k in METRIQUES if k in run.data.metrics}}
+    # une version issue du reentrainement hebdomadaire n'a pas de periode de test propre (elle a appris dessus) :
+    # on garde les resultats de test de la configuration validee, et on ajoute ceux de sa semaine de controle
+    if not info["metriques"] and (ARTEFACTS / "info.json").exists():
+        precedent = json.loads((ARTEFACTS / "info.json").read_text(encoding="utf-8"))
+        info["metriques"] = precedent.get("metriques", {})
+        info["metriques_test_de_la_version"] = precedent.get("metriques_test_de_la_version", precedent.get("version"))
+    hebdo = {k.removeprefix("semaine_"): v for k, v in run.data.metrics.items() if k.startswith("semaine_")}
+    if hebdo:
+        info["controle_hebdomadaire"] = {**hebdo, "semaine": version.tags.get("semaine_controle")}
     return modele, info
 
 
@@ -53,15 +62,11 @@ def depuis_local():
     return modele, info
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--local", action="store_true", help="exporter models/modele.joblib sans MLflow")
-    parser.add_argument("--alias", default="champion")
-    args = parser.parse_args()
-
+def exporter(alias: str = "champion", local: bool = False) -> dict:
+    """Copie le modele (registre ou local) et les donnees servies dans api/artefacts/ ; renvoie info.json."""
     p = charger_params()
     nom = p["registre"]["nom_modele"]
-    modele, info = depuis_local() if args.local else depuis_registre(nom, args.alias)
+    modele, info = depuis_local() if local else depuis_registre(nom, alias)
 
     df = pd.read_parquet(PROCESSED / "features.parquet")
     debut = pd.Timestamp(p["decoupage"]["test_debut"]) - pd.Timedelta(weeks=26)
@@ -84,6 +89,15 @@ def main():
     (ARTEFACTS / "info.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
     log.info("Exporte : %s v%s (%s) | %d lignes servies, semaines %s -> %s", nom, info["version"], info["alias"],
              len(service), *info["semaines_servies"])
+    return info
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--local", action="store_true", help="exporter models/modele.joblib sans MLflow")
+    parser.add_argument("--alias", default="champion")
+    args = parser.parse_args()
+    exporter(args.alias, args.local)
 
 
 if __name__ == "__main__":

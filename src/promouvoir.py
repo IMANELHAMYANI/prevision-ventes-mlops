@@ -42,7 +42,9 @@ def statut(client, nom):
     for v in versions:
         noms = [a for a, num in alias.items() if num == v.version]
         cout = metrique(client, v)
-        print(f"  version {v.version:>3} | {METRIQUE} {cout:>14,.0f} MAD | alias : {', '.join(noms) or '-'}")
+        mesure = f"{METRIQUE} {cout:>14,.0f} MAD" if cout is not None else f"{'reentrainement hebdomadaire':>32}"
+        appris = (v.tags or {}).get("fin_donnees")
+        print(f"  version {v.version:>3} | {mesure} | {'appris jusqu au ' + appris if appris else ''} | alias : {', '.join(noms) or '-'}")
     print()
 
 
@@ -54,6 +56,10 @@ def promouvoir(client, nom, version, forcer):
         return
     if champion and not forcer:
         c_cand, c_champ = metrique(client, candidat), metrique(client, champion)
+        if c_cand is None or c_champ is None:
+            log.warning("Versions non comparables sur la periode de test (reentrainement hebdomadaire) : la promotion "
+                        "se decide dans le flux flows/reentrainement.py, ou avec --forcer.")
+            return
         if c_cand >= c_champ:
             log.warning("Promotion refusee : version %s (%s MAD) ne bat pas le champion v%s (%s MAD)",
                         version, f"{c_cand:,.0f}", champion.version, f"{c_champ:,.0f}")

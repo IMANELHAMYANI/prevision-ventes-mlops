@@ -50,3 +50,19 @@ politique:
   calibrer: true             # coefficients de commande par rayon, calibres sur la validation
   facteur_min: 0.80          # on ne commande jamais moins de 80 % de la prevision
   facteur_max: 1.30          # plafond metier : place en rayon et tresorerie limitent le surstock
+
+reentrainement:              # cycle hebdomadaire (flows/reentrainement.py)
+  debut_simulation: "2017-06-05"  # premier lundi rejoue ; l'horloge avance d'une semaine a chaque cycle
+  cron: "0 6 * * 1"          # chaque lundi a 6 h
+  fuseau: "Africa/Casablanca"
+  gain_min: 0.0              # le challenger doit couter strictement moins que le champion sur la semaine de controle
+  biais_max: 0.10            # et ne pas se tromper systematiquement de plus de 10 % dans un sens
+
+derive:                      # surveillance (src/derive.py)
+  semaines_reference: 52     # reference : les 52 dernieres semaines apprises par le champion
+  psi_attention: 0.10
+  psi_alerte: 0.20
+  wape_reference: 0.0773     # erreur du modele sur la periode de test
+  facteur_wape_alerte: 1.5   # alerte si l'erreur de la semaine depasse 1,5 fois la reference
+  variables: [ventes, lag1, mm4, promo_moy, tendance_4_13]   # declenchent l'alerte (une valeur par magasin-rayon)
+  variables_contexte: [n_jours_ouverts, magasin_dynamique, rayon_national_dynamique, temp_moy_lag1, pluie_mm_lag1]

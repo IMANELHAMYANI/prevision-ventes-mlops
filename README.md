@@ -49,7 +49,9 @@ flowchart LR
 | Interface web | **Django** (tableau de bord, prévision, bon de commande, historique, assistant) |
 | Application mobile | **Flutter** (mêmes écrans et même design que le site, copie hors ligne) |
 | Assistant sans modèle de langage | TF-IDF sur une base de connaissances de 19 sujets, et règles pour les questions sur les données |
-| Tests | **pytest** (22), tests Django (13), `flutter test` (24) |
+| Orchestration, réentraînement hebdomadaire | **Prefect** (planification `0 6 * * 1`, champion contre challenger en observation) |
+| Surveillance de la dérive | PSI et KS (`src/derive.py`), alertes vers Node-RED |
+| Tests | **pytest** (27), tests Django (13), `flutter test` (24) |
 
 ## Lancer le projet (Windows PowerShell)
 
@@ -133,7 +135,38 @@ Pour l'ouvrir sur un téléphone du même réseau Wi-Fi, il faut ajouter `--dart
 - **Fermetures** : chaque jour manquant ou sans vente reçoit une cause (`absent_fichier`, `zero_ventes`, `avant_ouverture`). Le modèle reçoit le nombre de jours ouverts de la semaine, et une semaine fermée donne une commande de zéro.
 - **Promotions** : le modèle reçoit le nombre d'articles en promotion de la semaine prévue et de la suivante. L'écran de prévision permet de tester une autre hypothèse de promotion.
 - **Gain en dirhams** : le coût des ruptures (marge perdue) et des invendus (perte pour le frais, stockage pour le reste) est calculé dans `src/couts.py` pour la règle actuelle et pour le modèle, sur les mêmes semaines.
-- **Réentraînement hebdomadaire** : en cours (J4). Prefect lance le cycle chaque lundi à 6 h : nouvelles données, entraînement, comparaison au champion, promotion seulement si c'est mieux, export vers l'API.
+- **Réentraînement hebdomadaire** : voir la section suivante.
+
+## Réentraînement hebdomadaire automatique (Prefect)
+
+Favorita s'arrête en août 2017 : le cycle est **rejoué** semaine après semaine à partir du 5 juin 2017. Une horloge (`reports/reentrainement/horloge.json`) donne le lundi « d'aujourd'hui », et rien de postérieur n'est utilisé.
+
+Chaque lundi à 6 h (heure du Maroc), le flux `reentrainement-hebdomadaire` enchaîne :
+
+1. **Données** : la semaine écoulée est chargée et contrôlée (lignes manquantes, ventes négatives ou absentes). Si les données sont invalides, le cycle s'arrête, envoie une alerte, et rien n'est appris ni déployé.
+2. **Dérive** : PSI et KS sur 10 variables, entre les 52 dernières semaines apprises par le champion et la nouvelle semaine, et erreur du champion sur cette semaine (`src/derive.py`).
+3. **Champion contre challenger** : le challenger appris le lundi précédent est resté **en observation** (pas servi). Les deux modèles sont comparés sur la semaine écoulée, qu'aucun des deux n'a vue. Le challenger n'est promu que s'il coûte moins cher en ruptures et invendus, avec un biais de moins de 10 %.
+4. **Déploiement** : en cas de promotion, l'ancien champion devient `precedent`, le nouveau est exporté vers l'API, puis le conteneur est relancé.
+5. **Nouveau challenger** : un modèle est appris sur toutes les semaines connues, enregistré dans MLflow (expérience `j4-reentrainement`) et mis en observation jusqu'au lundi suivant.
+6. **Rapport** : `reports/reentrainement/<date>.json`, `historique.csv`, un résumé dans Prefect, et une notification à Node-RED.
+
+```powershell
+pip install prefect
+prefect server start                                   # interface : http://127.0.0.1:4200
+# dans un autre terminal
+prefect config set PREFECT_API_URL=http://127.0.0.1:4200/api
+python -m flows.reentrainement --remettre              # horloge au 5 juin 2017
+python -m flows.reentrainement --semaines 3            # trois lundis d'affilée
+python -m flows.reentrainement --incident              # chargement raté simulé : cycle arrêté, alerte
+python -m flows.reentrainement --planifier             # se lance seul chaque lundi à 6 h
+python -m src.promouvoir --retour-arriere              # revenir à la version précédente
+```
+
+Pour que l'API serve chaque nouveau champion sans reconstruire l'image, le conteneur lit les artefacts dans un volume :
+
+```powershell
+docker run -d --name prevision-api -p 8001:8001 --env-file .env -v "${PWD}\api\artefacts:/app/api/artefacts:ro" prevision-api:v3
+```
 
 ## Sécurité et données personnelles
 
@@ -166,4 +199,4 @@ prevision-ventes/
 | J1 : cadrage | 4 sources versionnées, fermetures et promotions, règle de référence chiffrée | fait (tag `j1`) |
 | J2 : pipeline | 45 variables, plus de 40 exécutions MLflow, FLAML, registre et alias | fait (tag `j2`) |
 | J3 : service | API sécurisée, Docker, tests, site Django, application Flutter, assistant | fait |
-| J4 : soutenance | dérive, réentraînement hebdomadaire (Prefect), Node-RED, SHAP, Fairlearn, fiche modèle | en cours |
+| J4 : soutenance | dérive et réentraînement hebdomadaire (Prefect) faits ; Node-RED, SHAP, Fairlearn, fiche modèle | en cours |

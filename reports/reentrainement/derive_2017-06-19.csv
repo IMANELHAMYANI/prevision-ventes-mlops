@@ -1,0 +1,11 @@
+variable,role,psi,ks,ks_p_valeur,moyenne_reference,moyenne_nouvelle,niveau
+ventes,alerte,0.0016,0.011,0.9854,3423.244,3339.948,stable
+lag1,alerte,0.0036,0.0164,0.7435,3419.146,3379.659,stable
+mm4,alerte,0.0045,0.0138,0.8991,3407.831,3549.359,stable
+promo_moy,alerte,0.0327,0.0486,0.0006,6.991,8.218,stable
+tendance_4_13,alerte,0.0229,0.0495,0.0005,1.01,0.976,stable
+n_jours_ouverts,contexte,0.233,0.0401,0.0084,6.956,7.0,derive
+magasin_dynamique,contexte,1.1701,0.3398,0.0,1.016,0.947,derive
+rayon_national_dynamique,contexte,0.9757,0.2483,0.0,1.016,0.946,derive
+temp_moy_lag1,contexte,2.6657,0.2153,0.0,19.567,18.943,derive
+pluie_mm_lag1,contexte,2.4857,0.3225,0.0,27.983,28.775,derive

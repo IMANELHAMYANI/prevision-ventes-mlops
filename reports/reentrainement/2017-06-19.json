@@ -1,0 +1,185 @@
+{
+  "aujourdhui": "2017-06-19",
+  "semaine_nouvelle": "2017-06-12",
+  "donnees": {
+    "lignes": 1728,
+    "lignes_semaine_precedente": 1728,
+    "magasins": 54,
+    "ventes_manquantes": 0,
+    "ventes_negatives": 0,
+    "valide": true,
+    "problemes": []
+  },
+  "champion": {
+    "version": "4",
+    "fin_donnees": "2017-06-05"
+  },
+  "derive": {
+    "variables": [
+      {
+        "variable": "ventes",
+        "psi": 0.0036,
+        "ks": 0.0157,
+        "ks_p_valeur": 0.7924,
+        "moyenne_reference": 3423.244,
+        "moyenne_nouvelle": 3379.659,
+        "niveau": "stable"
+      },
+      {
+        "variable": "lag1",
+        "psi": 0.0045,
+        "ks": 0.0157,
+        "ks_p_valeur": 0.7939,
+        "moyenne_reference": 3419.146,
+        "moyenne_nouvelle": 3605.812,
+        "niveau": "stable"
+      },
+      {
+        "variable": "mm4",
+        "psi": 0.0068,
+        "ks": 0.0189,
+        "ks_p_valeur": 0.5734,
+        "moyenne_reference": 3407.831,
+        "moyenne_nouvelle": 3588.721,
+        "niveau": "stable"
+      },
+      {
+        "variable": "promo_moy",
+        "psi": 0.0182,
+        "ks": 0.0443,
+        "ks_p_valeur": 0.0025,
+        "moyenne_reference": 6.991,
+        "moyenne_nouvelle": 7.753,
+        "niveau": "stable"
+      },
+      {
+        "variable": "n_jours_ouverts",
+        "psi": 0.233,
+        "ks": 0.0401,
+        "ks_p_valeur": 0.0084,
+        "moyenne_reference": 6.956,
+        "moyenne_nouvelle": 7.0,
+        "niveau": "derive"
+      },
+      {
+        "variable": "tendance_4_13",
+        "psi": 0.0417,
+        "ks": 0.0516,
+        "ks_p_valeur": 0.0003,
+        "moyenne_reference": 1.01,
+        "moyenne_nouvelle": 0.987,
+        "niveau": "stable"
+      },
+      {
+        "variable": "magasin_dynamique",
+        "psi": 0.6223,
+        "ks": 0.2492,
+        "ks_p_valeur": 0.0,
+        "moyenne_reference": 1.016,
+        "moyenne_nouvelle": 1.012,
+        "niveau": "derive"
+      },
+      {
+        "variable": "rayon_national_dynamique",
+        "psi": 1.3147,
+        "ks": 0.226,
+        "ks_p_valeur": 0.0,
+        "moyenne_reference": 1.016,
+        "moyenne_nouvelle": 0.952,
+        "niveau": "derive"
+      },
+      {
+        "variable": "temp_moy_lag1",
+        "psi": 1.5939,
+        "ks": 0.2371,
+        "ks_p_valeur": 0.0,
+        "moyenne_reference": 19.567,
+        "moyenne_nouvelle": 19.134,
+        "niveau": "derive"
+      },
+      {
+        "variable": "pluie_mm_lag1",
+        "psi": 3.0214,
+        "ks": 0.3548,
+        "ks_p_valeur": 0.0,
+        "moyenne_reference": 27.983,
+        "moyenne_nouvelle": 15.843,
+        "niveau": "derive"
+      }
+    ],
+    "psi_max": 3.0214,
+    "en_derive": [
+      "n_jours_ouverts",
+      "magasin_dynamique",
+      "rayon_national_dynamique",
+      "temp_moy_lag1",
+      "pluie_mm_lag1"
+    ],
+    "a_surveiller": [],
+    "alerte": true,
+    "performance": {
+      "wape_champion": 0.0636,
+      "wape_reference": 0.0773,
+      "semaine_inedite_pour_le_champion": true,
+      "alerte": false
+    }
+  },
+  "controle": {
+    "semaine_controle": "2017-06-12",
+    "comparaison": true,
+    "challenger": {
+      "version": "5",
+      "fin_donnees": "2017-06-12",
+      "prevision": {
+        "wape": 0.0643,
+        "biais": 0.0174,
+        "cout_total_mad": 1357330.0,
+        "cout_rupture_mad": 889799.0,
+        "cout_invendu_mad": 467531.0,
+        "cout_annualise_mad": 70581157.0,
+        "nb_semaines": 1
+      },
+      "commande": {
+        "wape": 0.1546,
+        "biais": 0.1191,
+        "cout_total_mad": 1137842.0,
+        "cout_rupture_mad": 569589.0,
+        "cout_invendu_mad": 568253.0,
+        "cout_annualise_mad": 59167760.0,
+        "nb_semaines": 1
+      }
+    },
+    "champion": {
+      "version": "4",
+      "fin_donnees": "2017-06-05",
+      "prevision": {
+        "wape": 0.0636,
+        "biais": 0.0182,
+        "cout_total_mad": 1327743.0,
+        "cout_rupture_mad": 850665.0,
+        "cout_invendu_mad": 477078.0,
+        "cout_annualise_mad": 69042620.0,
+        "nb_semaines": 1
+      },
+      "commande": {
+        "wape": 0.1543,
+        "biais": 0.12,
+        "cout_total_mad": 1111514.0,
+        "cout_rupture_mad": 539569.0,
+        "cout_invendu_mad": 571945.0,
+        "cout_annualise_mad": 57798746.0,
+        "nb_semaines": 1
+      }
+    },
+    "ecart_cout_mad": -26328.0,
+    "promouvoir": false,
+    "raisons_refus": [
+      "coût 1,137,842 MAD, pas inférieur à celui du champion (1,111,514 MAD)"
+    ]
+  },
+  "statut": "refuse",
+  "nouveau_challenger": {
+    "version": "6",
+    "fin_donnees": "2017-06-19"
+  }
+}

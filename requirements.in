@@ -18,3 +18,5 @@ uvicorn
 python-dotenv
 httpx
 django
+prefect
+prefect

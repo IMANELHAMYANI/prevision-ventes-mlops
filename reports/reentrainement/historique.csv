@@ -1,0 +1,5 @@
+aujourdhui,semaine_nouvelle,statut,champion_avant,champion_apres,challenger_compare,nouveau_challenger,cout_champion_mad,cout_challenger_mad,wape_champion,wape_challenger,psi_max,alerte_derive,raisons
+2017-06-05,2017-05-29,sans_comparaison,3,3,,4,,,,,3.5198,True,aucun challenger plus recent que le champion en observation
+2017-06-12,2017-06-05,promu,3,4,4,5,1199143.0,1150854.0,0.0786,0.0756,3.191,True,
+2017-06-19,2017-06-12,refuse,4,4,5,6,1111514.0,1137842.0,0.0636,0.0643,3.0214,True,"coût 1,137,842 MAD, pas inférieur à celui du champion (1,111,514 MAD)"
+2017-06-26,2017-06-19,promu,4,6,6,7,967764.0,954342.0,0.056,0.0532,0.0327,False,

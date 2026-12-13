@@ -1,0 +1,140 @@
+{
+  "aujourdhui": "2017-06-05",
+  "semaine_nouvelle": "2017-05-29",
+  "donnees": {
+    "lignes": 1728,
+    "lignes_semaine_precedente": 1728,
+    "magasins": 54,
+    "ventes_manquantes": 0,
+    "ventes_negatives": 0,
+    "valide": true,
+    "problemes": []
+  },
+  "champion": {
+    "version": "3",
+    "fin_donnees": "2017-03-06"
+  },
+  "derive": {
+    "variables": [
+      {
+        "variable": "ventes",
+        "psi": 0.0071,
+        "ks": 0.0197,
+        "ks_p_valeur": 0.5203,
+        "moyenne_reference": 3388.065,
+        "moyenne_nouvelle": 3828.285,
+        "niveau": "stable"
+      },
+      {
+        "variable": "lag1",
+        "psi": 0.0043,
+        "ks": 0.0181,
+        "ks_p_valeur": 0.6271,
+        "moyenne_reference": 3380.318,
+        "moyenne_nouvelle": 3383.681,
+        "niveau": "stable"
+      },
+      {
+        "variable": "mm4",
+        "psi": 0.011,
+        "ks": 0.0338,
+        "ks_p_valeur": 0.0404,
+        "moyenne_reference": 3372.368,
+        "moyenne_nouvelle": 3549.552,
+        "niveau": "stable"
+      },
+      {
+        "variable": "promo_moy",
+        "psi": 0.0281,
+        "ks": 0.0525,
+        "ks_p_valeur": 0.0002,
+        "moyenne_reference": 6.522,
+        "moyenne_nouvelle": 6.334,
+        "niveau": "stable"
+      },
+      {
+        "variable": "n_jours_ouverts",
+        "psi": 0.235,
+        "ks": 0.0405,
+        "ks_p_valeur": 0.0076,
+        "moyenne_reference": 6.956,
+        "moyenne_nouvelle": 7.0,
+        "niveau": "derive"
+      },
+      {
+        "variable": "tendance_4_13",
+        "psi": 0.0224,
+        "ks": 0.0426,
+        "ks_p_valeur": 0.0045,
+        "moyenne_reference": 1.011,
+        "moyenne_nouvelle": 1.015,
+        "niveau": "stable"
+      },
+      {
+        "variable": "magasin_dynamique",
+        "psi": 0.661,
+        "ks": 0.261,
+        "ks_p_valeur": 0.0,
+        "moyenne_reference": 1.017,
+        "moyenne_nouvelle": 0.975,
+        "niveau": "derive"
+      },
+      {
+        "variable": "rayon_national_dynamique",
+        "psi": 1.1986,
+        "ks": 0.2467,
+        "ks_p_valeur": 0.0,
+        "moyenne_reference": 1.014,
+        "moyenne_nouvelle": 0.961,
+        "niveau": "derive"
+      },
+      {
+        "variable": "temp_moy_lag1",
+        "psi": 1.6809,
+        "ks": 0.2494,
+        "ks_p_valeur": 0.0,
+        "moyenne_reference": 19.769,
+        "moyenne_nouvelle": 19.331,
+        "niveau": "derive"
+      },
+      {
+        "variable": "pluie_mm_lag1",
+        "psi": 3.5198,
+        "ks": 0.4554,
+        "ks_p_valeur": 0.0,
+        "moyenne_reference": 23.966,
+        "moyenne_nouvelle": 9.467,
+        "niveau": "derive"
+      }
+    ],
+    "psi_max": 3.5198,
+    "en_derive": [
+      "n_jours_ouverts",
+      "magasin_dynamique",
+      "rayon_national_dynamique",
+      "temp_moy_lag1",
+      "pluie_mm_lag1"
+    ],
+    "a_surveiller": [],
+    "alerte": true,
+    "performance": {
+      "wape_champion": 0.0567,
+      "wape_reference": 0.0773,
+      "semaine_inedite_pour_le_champion": true,
+      "alerte": false
+    }
+  },
+  "controle": {
+    "semaine_controle": "2017-05-29",
+    "comparaison": false,
+    "promouvoir": false,
+    "raisons_refus": [
+      "aucun challenger plus recent que le champion en observation"
+    ]
+  },
+  "statut": "sans_comparaison",
+  "nouveau_challenger": {
+    "version": "4",
+    "fin_donnees": "2017-06-05"
+  }
+}

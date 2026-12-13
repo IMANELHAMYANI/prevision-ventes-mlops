@@ -106,6 +106,15 @@ def bon_de_commande(demande: DemandeMagasin, request: Request, svc: ServicePrevi
     return {**resultat, "version_modele": svc.version, "id_requete": request.state.id_requete}
 
 
+@app.get("/v1/historique/magasin", tags=["prevision"], dependencies=[Depends(verifier_cle)])
+def historique_magasin(store_nbr: int = Query(..., ge=1, le=54), nb_semaines: int = Query(26, ge=4, le=60),
+                       svc: ServicePrevision = Depends(service)):
+    try:
+        return svc.historique_magasin(store_nbr, nb_semaines)
+    except DonneeIntrouvable as err:
+        raise HTTPException(404, str(err))
+
+
 @app.get("/v1/historique", response_model=list[PointHistorique], tags=["prevision"],
          dependencies=[Depends(verifier_cle)])
 def historique(store_nbr: int = Query(..., ge=1, le=54), family: str = Query(..., min_length=2, max_length=40),
