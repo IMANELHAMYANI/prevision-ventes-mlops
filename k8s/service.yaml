@@ -1,0 +1,16 @@
+# Point d'entree stable devant les pods de l'API (repartition de charge entre les replicas)
+apiVersion: v1
+kind: Service
+metadata:
+  name: prevision-api
+  namespace: prevision
+  labels:
+    app: prevision-api
+spec:
+  type: ClusterIP
+  selector:
+    app: prevision-api
+  ports:
+    - name: http
+      port: 8001
+      targetPort: http

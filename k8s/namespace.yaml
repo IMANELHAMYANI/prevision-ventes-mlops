@@ -1,0 +1,7 @@
+# Espace de noms du projet : isole les ressources de la prevision des ventes dans le cluster
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prevision
+  labels:
+    projet: prevision-ventes

@@ -26,3 +26,7 @@ dvc.lock
 params.yaml
 requirements.txt
 requirements.in
+mobile
+nodered
+flows
+k8s

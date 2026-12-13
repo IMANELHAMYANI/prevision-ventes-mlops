@@ -1,0 +1,76 @@
+# API de prevision : 2 replicas, mise a jour progressive sans coupure, controles de sante,
+# aucun droit administrateur, aucun secret ecrit ici (la cle arrive par le Secret prevision-api-env).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prevision-api
+  namespace: prevision
+  labels:
+    app: prevision-api
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5            # versions gardees pour le retour arriere (kubectl rollout undo)
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0              # on ne retire un ancien pod qu'une fois le nouveau pret
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: prevision-api
+  template:
+    metadata:
+      labels:
+        app: prevision-api
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001             # l'utilisateur « service » de l'image Docker
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: prevision-api:v7    # image chargee dans kind (kind load docker-image), pas de registre
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8001
+          envFrom:
+            - secretRef:
+                name: prevision-api-env    # cree depuis .env : kubectl create secret ... --from-env-file=.env
+          env:
+            - name: HOME
+              value: /tmp
+            - name: TMPDIR
+              value: /tmp
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1536Mi
+          readinessProbe:            # le pod ne recoit du trafic qu'une fois le modele charge
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:             # un pod bloque est redemarre automatiquement
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

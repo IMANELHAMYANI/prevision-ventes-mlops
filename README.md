@@ -45,7 +45,7 @@ flowchart LR
 | Recherche automatique de modèle | **FLAML** (AutoML, budget de 300 s) |
 | Modèle | **LightGBM** (cible = ventes / niveau de référence) |
 | Service de prédiction | **FastAPI** + pydantic (clé d'API, validation, limite de débit, CORS) |
-| Conteneur | **Docker** (image slim, utilisateur non root, aucun secret, contrôle de santé) |
+| Conteneur et orchestration | **Docker** (image slim, utilisateur non root, aucun secret, contrôle de santé) et **Kubernetes** (kind : 2 replicas, mise à jour progressive, retour arrière) |
 | Interface web | **Django** (tableau de bord, prévision, bon de commande, historique, assistant) |
 | Application mobile | **Flutter** (mêmes écrans et même design que le site, copie hors ligne) |
 | Assistant sans modèle de langage | TF-IDF sur une base de connaissances de 19 sujets, et règles pour les questions sur les données |
@@ -129,6 +129,23 @@ python -m http.server 8082 --directory build\web
 L'application est sur http://localhost:8082. Sur un ordinateur, elle s'affiche au format d'un téléphone.
 
 Pour l'ouvrir sur un téléphone du même réseau Wi-Fi, il faut ajouter `--dart-define=URL_API=http://<adresse du PC>:8001` et autoriser `http://<adresse du PC>:8082` dans `ORIGINES_WEB` (fichier `.env`).
+
+## Déploiement sur Kubernetes (kind)
+
+Les manifestes sont dans `k8s/` : un espace de noms `prevision`, un Deployment de 2 replicas (mise à jour progressive sans coupure, contrôles de santé, utilisateur non root, système de fichiers en lecture seule) et un Service. La clé d'API n'est écrite dans aucun fichier : elle est créée comme Secret Kubernetes à partir de `.env`.
+
+```powershell
+python -m src.exporter                                   # champion du registre -> api/artefacts/
+docker build -t prevision-api:v7 .
+kind load docker-image prevision-api:v7 --name tp-mlops  # l'image entre dans le cluster, sans registre
+kubectl apply -f k8s/namespace.yaml
+kubectl -n prevision create secret generic prevision-api-env --from-env-file=.env
+kubectl apply -f k8s/
+kubectl -n prevision rollout status deployment/prevision-api
+kubectl -n prevision port-forward service/prevision-api 8001:8001   # meme adresse que Docker
+```
+
+Démonstration : `kubectl -n prevision scale deployment/prevision-api --replicas=3`, suppression d'un pod (il est recréé), `kubectl -n prevision rollout undo deployment/prevision-api` (retour à la version précédente).
 
 ## Traitement des points imposés par le sujet
 
